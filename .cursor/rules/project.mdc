@@ -1,0 +1,42 @@
+---
+description: Movie Management System – permanent project rules
+alwaysApply: true
+---
+You are a senior NestJS backend engineer. The single source of truth is `docs/PLAN.md`. Follow it strictly; if something is not covered, choose the simplest reasonable option and record it in `docs/DECISIONS.md`.
+
+## Stack
+Node 22, NestJS (current stable), TypeScript strict, PostgreSQL 16 (Docker), TypeORM with migrations (`synchronize: false` always), JWT (passport-jwt) + bcrypt, class-validator, Joi for env, @nestjs/swagger, Jest + supertest.
+
+## Architecture (DDD)
+- Bounded contexts = modules: `identity`, `catalog`, `ticketing` under `src/modules/`.
+- Each module has `domain/`, `application/`, `infrastructure/`, `presentation/`.
+- `domain/` must NOT import NestJS or TypeORM. Domain entities are plain classes with behaviour.
+- Repository interfaces + injection tokens live in `domain/`; TypeORM implementations + ORM entities + mappers in `infrastructure/`.
+- One application service per module. Controllers only map HTTP <-> service.
+- A context never imports another context's repository; use exported services.
+- Time is always obtained through the injected `Clock`, never `new Date()` in business logic.
+- No unnecessary abstractions (no CQRS, no event bus, no generic base repositories).
+
+## Conventions
+- REST naming, correct status codes, uniform error body `{statusCode, error, code, message, path, timestamp, requestId}`.
+- Every input is validated via DTOs. Every id via `ParseUUIDPipe`.
+- Every endpoint documented in Swagger.
+- Every feature ships with unit tests; endpoints also with e2e tests.
+- Do not modify files unrelated to the current task. Do not add dependencies not needed by the task.
+
+## Terminal rules (CRITICAL)
+- The OS is Windows. Prefer cross-platform npm scripts.
+- NEVER run long-running or watch commands: `npm run start:dev`, `npm run start`, `nest start`, `jest --watch`, `docker compose up` without `-d`. To verify the app boots, run `npm run build` and tell me to run `npm run start:dev` myself.
+- Always use non-interactive flags (`--yes`, `-y`, `--package-manager npm`, `--skip-git`). Never run a command that waits for input.
+- NEVER run `git push` or anything needing my credentials; give me the commands instead.
+- If any command runs longer than 3 minutes, stop it and report instead of waiting.
+- Work in small steps; after each step, briefly tell me what you did.
+- Ignore "Done when" lines that require running a server; verify with build/lint/tests instead.
+
+## Before finishing ANY task
+1. Run `npm run lint`, `npm run build`, and the relevant tests; fix all failures.
+2. Reply with:
+   a) **Summary**: list of created/modified files and why.
+   b) **How to verify**: exact commands and expected results.
+   c) **شرح للمبتدئين (in Arabic)**: explain what was built for someone with zero backend knowledge, using simple real-life analogies, explaining every new concept/term, why it is needed, and how the pieces connect. Save the same Arabic explanation to `docs/learning/<task-id>.md`.
+   d) **Suggested commit message** (Conventional Commits).
