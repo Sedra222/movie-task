@@ -1,5 +1,6 @@
 import swc from 'unplugin-swc';
 import { defineConfig } from 'vitest/config';
+import { testEnv } from './vitest.test-env.js';
 
 export default defineConfig({
   // Resolves the path aliases declared in tsconfig.json, including the ones
@@ -9,6 +10,7 @@ export default defineConfig({
     globals: true,
     root: './',
     environment: 'node',
+    env: testEnv,
     include: ['**/*.spec.ts'],
   },
   plugins: [

@@ -1,14 +1,16 @@
 import { Module } from '@nestjs/common';
-import { TypeOrmModule } from '@nestjs/typeorm';
+import { ConfigModule } from '@nestjs/config';
+import { DatabaseModule } from './config/database.module.js';
+import { envSchema } from './config/env.schema.js';
 
 @Module({
   imports: [
-    TypeOrmModule.forRoot({
-      type: 'better-sqlite3',
-      database: 'data/movies.sqlite',
-      autoLoadEntities: true,
-      synchronize: true,
+    ConfigModule.forRoot({
+      isGlobal: true,
+      // Validates process.env (and .env) at startup; invalid config stops the app.
+      validationSchema: envSchema,
     }),
+    DatabaseModule,
   ],
   controllers: [],
   providers: [],
