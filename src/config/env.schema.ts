@@ -36,6 +36,10 @@ export const envSchema = z.object({
     .refine(isValidTimeZone, 'APP_TIMEZONE must be an IANA time zone')
     .default('UTC'),
 
+  // Global rate limit: at most THROTTLE_LIMIT requests per THROTTLE_TTL_MS per client.
+  THROTTLE_TTL_MS: z.coerce.number().int().positive().default(60_000),
+  THROTTLE_LIMIT: z.coerce.number().int().positive().default(100),
+
   // Comma-separated list of allowed origins; empty means none.
   CORS_ORIGINS: z
     .string()

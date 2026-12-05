@@ -1,7 +1,10 @@
-import { Module } from '@nestjs/common';
+import { MiddlewareConsumer, Module, NestModule } from '@nestjs/common';
 import { ConfigModule } from '@nestjs/config';
 import { DatabaseModule } from './config/database.module.js';
 import { envSchema } from './config/env.schema.js';
+import { ClockModule } from './shared/infrastructure/clock/clock.module.js';
+import { RequestIdMiddleware } from './shared/infrastructure/middleware/request-id.middleware.js';
+import { RateLimitModule } from './shared/infrastructure/throttling/rate-limit.module.js';
 
 @Module({
   imports: [
@@ -11,8 +14,17 @@ import { envSchema } from './config/env.schema.js';
       validationSchema: envSchema,
     }),
     DatabaseModule,
+    ClockModule,
+    // Keep after the authentication module once it exists (P2), so the
+    // throttler guard runs after the auth guard.
+    RateLimitModule,
   ],
   controllers: [],
   providers: [],
 })
-export class AppModule {}
+export class AppModule implements NestModule {
+  configure(consumer: MiddlewareConsumer): void {
+    // Every route, so every response carries an x-request-id header.
+    consumer.apply(RequestIdMiddleware).forRoutes('*path');
+  }
+}

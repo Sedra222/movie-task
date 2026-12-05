@@ -13,6 +13,8 @@ describe('envSchema', () => {
       JWT_SECRET: validSecret,
       JWT_EXPIRES_IN: '1h',
       APP_TIMEZONE: 'UTC',
+      THROTTLE_TTL_MS: 60_000,
+      THROTTLE_LIMIT: 100,
       CORS_ORIGINS: [],
     });
   });

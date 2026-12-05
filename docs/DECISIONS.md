@@ -43,3 +43,20 @@ Record deviations from `docs/PLAN.md` and other non-obvious choices here.
 | Concurrent writes and transactions | SQLite allows one writer at a time. The `UPDATE … WHERE watched_at IS NULL` row-count check (PLAN §6) still works. |
 | Foreign keys `ON DELETE RESTRICT` | Supported. TypeORM's `better-sqlite3` driver turns on `PRAGMA foreign_keys = ON`. |
 | `docker-compose.test.yml` test database | Not needed: tests use an in-memory SQLite database. |
+
+## T04 – Shared layer (errors, clock, request id, logging, filters, pagination, security)
+
+| Decision | Rationale |
+|---|---|
+| **Four filters, registered catch-all first** | `DomainExceptionFilter`, `HttpExceptionFilter`, `QueryFailedFilter` and `AllExceptionsFilter` each handle one kind of error and share one body builder (`filters/error-response.ts`). Nest checks global filters from the **last** registered to the first, so `createGlobalFilters()` puts the catch-all first; otherwise every error would become a 500. An e2e test (`test/app-setup.e2e-spec.ts`) guards this order. |
+| **Error `code` values** | Domain errors carry their own code (e.g. `TICKET_ALREADY_USED`). Nest's `HttpException`s get the status name (`NOT_FOUND`, `UNAUTHORIZED`, `TOO_MANY_REQUESTS`, `PAYLOAD_TOO_LARGE`), validation errors get `VALIDATION_FAILED` with the list of messages, unique violations get `UNIQUE_VIOLATION`, and unexpected errors get `INTERNAL_ERROR`. |
+| **No stack traces in any response, in any environment** | The 500 body is always `"Internal server error"`; the real error and stack go to the log only. That satisfies "never leak in production" and keeps one body shape everywhere. Developers read the stack in the console. |
+| **A domain error class that isn't mapped yet answers 422** | Safer than a 500 and easy to spot; add the new class to `statusForDomainError()`. |
+| **Request id: incoming header only if safe** | `x-request-id` is reused only if it matches `^[\w.-]{1,128}$`, otherwise a new UUID is generated. It ends up in logs and headers, so unsafe values (newlines, very long strings) are replaced. The filters also call `ensureRequestId()`, because some errors (a 413 body, for example) happen before the middleware runs. |
+| **`LoggingInterceptor` logs on the response's `finish` event** | So the logged status is the final one, including errors turned into responses by the filters. Requests stopped earlier (unknown route, guard, throttler) never reach interceptors and are not logged by it. |
+| **Clock in its own `ClockModule`** | It exports the `CLOCK` token instead of being `@Global()`. Feature modules that need "now" import `ClockModule`; tests use `.overrideProvider(CLOCK)`. |
+| **Rate limit in `RateLimitModule`** | `ThrottlerModule.forRootAsync` reads `THROTTLE_TTL_MS` (default 60000) and `THROTTLE_LIMIT` (default 100) and registers `ThrottlerGuard` as `APP_GUARD`, counting per IP. In P2 it must stay **after** the authentication module in `AppModule.imports`, so the throttler guard runs after the auth guard. The stricter `/auth/*` limit (5/min) will be a `@Throttle()` on that controller. |
+| **class-validator for DTOs, Zod stays for env** | The task asks for `ValidationPipe({ whitelist, forbidNonWhitelisted, transform })`, and Swagger reads class-validator DTOs well. |
+| **Offset pagination with `total`** | PLAN §5 fixes the `{ items, meta: { page, limit, total } }` shape, so `PaginationQueryDto` uses page/limit (with an `offset` getter) instead of a cursor. |
+| **`configureApp()` does not include Swagger** | Swagger stays in `main.ts` (`setupSwagger`), as asked. `configureApp` runs first so Swagger's routes also get helmet. Swagger UI loads only external scripts, so helmet's default CSP does not block it (checked). |
+| **Request-id middleware covers Nest routes only** | It is registered with `forRoutes('*path')`. Swagger's own routes (`/api/docs`) are served outside Nest's router and don't get the header; error responses always do. |
