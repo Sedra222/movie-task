@@ -60,3 +60,17 @@ Record deviations from `docs/PLAN.md` and other non-obvious choices here.
 | **Offset pagination with `total`** | PLAN §5 fixes the `{ items, meta: { page, limit, total } }` shape, so `PaginationQueryDto` uses page/limit (with an `offset` getter) instead of a cursor. |
 | **`configureApp()` does not include Swagger** | Swagger stays in `main.ts` (`setupSwagger`), as asked. `configureApp` runs first so Swagger's routes also get helmet. Swagger UI loads only external scripts, so helmet's default CSP does not block it (checked). |
 | **Request-id middleware covers Nest routes only** | It is registered with `forRoutes('*path')`. Swagger's own routes (`/api/docs`) are served outside Nest's router and don't get the header; error responses always do. |
+
+## T05 – User domain and persistence (Identity)
+
+| Decision | Rationale |
+|---|---|
+| **Fields follow PLAN §3, not the shorter task list** | The User also has `updatedAt`, the username is 3–30 characters (`a-z`, `0-9`, `_`) and stored lowercase, age is an integer from **1 to 120**, and role defaults to `CUSTOMER`. |
+| **The domain generates the UUID** | `User.create()` uses `randomUUID()` from `node:crypto`, so a User has its id before it is saved. The ORM column is therefore `@PrimaryColumn varchar(36)`, not `@PrimaryGeneratedColumn('uuid')`. |
+| **Timestamps come from the caller's Clock** | `User.create({ ..., now })` sets `createdAt` and `updatedAt`. The ORM uses plain `datetime` columns, not `@CreateDateColumn`, so tests with a fixed clock get exact values. |
+| **`create()` and `restore()` run the same checks** | No invalid User can exist in memory, even one loaded from a corrupt row. Violations throw `BusinessRuleError` subclasses (`INVALID_AGE`, `INVALID_USERNAME`, …), so they answer 422. |
+| **Case-insensitive usernames via `normalizeUsername()`** | Trim + lowercase before storing and before every lookup. A plain unique index on `username` is then enough; no `COLLATE NOCASE` or functional index. |
+| **Age is checked twice** | In the domain (422) and by a `CHECK ("age" BETWEEN 1 AND 120)` constraint, so a bad row can't be written even by raw SQL. |
+| **Migration generated, then formatted** | `CreateUsers1796859324674` came from `migration:generate`, so it matches `UserOrmEntity` exactly; running `migration:generate` again reports no changes. |
+| **The repository port is not exported from IdentityModule** | Only Identity's own services use it. Other contexts will use `IdentityService` (PLAN §4), which is exported when it exists. |
+| **A repository test against the in-memory database** | Besides the requested unit tests, `typeorm-user.repository.spec.ts` saves and reads users through the real migration, and checks the unique index and the age CHECK. |

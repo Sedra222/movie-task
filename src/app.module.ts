@@ -2,6 +2,7 @@ import { MiddlewareConsumer, Module, NestModule } from '@nestjs/common';
 import { ConfigModule } from '@nestjs/config';
 import { DatabaseModule } from './config/database.module.js';
 import { envSchema } from './config/env.schema.js';
+import { IdentityModule } from './modules/identity/identity.module.js';
 import { ClockModule } from './shared/infrastructure/clock/clock.module.js';
 import { RequestIdMiddleware } from './shared/infrastructure/middleware/request-id.middleware.js';
 import { RateLimitModule } from './shared/infrastructure/throttling/rate-limit.module.js';
@@ -15,7 +16,8 @@ import { RateLimitModule } from './shared/infrastructure/throttling/rate-limit.m
     }),
     DatabaseModule,
     ClockModule,
-    // Keep after the authentication module once it exists (P2), so the
+    IdentityModule,
+    // Keep after IdentityModule (which will hold the auth guard), so the
     // throttler guard runs after the auth guard.
     RateLimitModule,
   ],
