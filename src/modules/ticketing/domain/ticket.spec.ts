@@ -51,19 +51,19 @@ describe('Ticket.purchase', () => {
     expect(ticket.isOwnedBy(OTHER_ID)).toBe(false);
   });
 
-  it('is refused once the session has started (422 SESSION_STARTED, A11)', () => {
+  it('is refused once the session has started (422 SESSION_STARTED)', () => {
     expect(() => buy({ now: SCREENING.startsAt })).toThrow(SessionStartedError);
     expect(() => buy({ now: new Date('2026-12-09T19:00:00Z') })).toThrow(
       SessionStartedError,
     );
   });
 
-  it('enforces the age restriction (403 AGE_RESTRICTED, A4)', () => {
+  it('enforces the age restriction (403 AGE_RESTRICTED)', () => {
     expect(() => buy({ buyerAge: 12 })).toThrow(AgeRestrictedError);
     expect(buy({ buyerAge: 13 })).toBeInstanceOf(Ticket);
   });
 
-  it('checks "started" before age, as PLAN §6 orders them', () => {
+  it('checks "started" before age', () => {
     expect(() => buy({ buyerAge: 5, now: SCREENING.startsAt })).toThrow(
       SessionStartedError,
     );
@@ -82,7 +82,7 @@ describe('Ticket.watch', () => {
     expect(ticket.isUsed).toBe(true);
   });
 
-  it('is allowed before the session starts too, until it ends (A6)', () => {
+  it('is allowed before the session starts too, until it ends', () => {
     const ticket = buy();
 
     ticket.watch({ viewerAge: 20, screening: SCREENING, now: NOW });
@@ -128,7 +128,7 @@ describe('Ticket.watch', () => {
 });
 
 describe('Ticket.status', () => {
-  it('is valid, then expired, or used once watched (A6, A7)', () => {
+  it('is valid, then expired, or used once watched', () => {
     const ticket = buy();
 
     expect(ticket.status(SCREENING, NOW)).toBe('valid');

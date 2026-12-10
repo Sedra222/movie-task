@@ -3,7 +3,7 @@ import type { ArgumentsHost } from '@nestjs/common';
 import type { Request, Response } from 'express';
 import { ensureRequestId } from '../middleware/request-id.js';
 
-/** The one error body every failed request gets (PLAN §6). */
+/** The one error body every failed request gets. */
 export interface ErrorResponseBody {
   statusCode: number;
   /** Standard HTTP reason phrase, e.g. "Not Found". */

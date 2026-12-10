@@ -8,7 +8,7 @@ import {
 } from '../../domain/user.js';
 
 /**
- * POST /auth/register (PLAN §5). There is no `role` field: the global
+ * POST /auth/register. There is no `role` field: the global
  * ValidationPipe rejects unknown properties with 400, and the service always
  * creates a CUSTOMER anyway.
  */

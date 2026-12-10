@@ -25,7 +25,7 @@ import {
   type SortOrder,
 } from '../../domain/movie.repository.js';
 
-/** GET /movies: pagination plus the O3 filters and sorting (PLAN §5). */
+/** GET /movies: pagination plus filters and sorting. */
 export class ListMoviesQueryDto extends PaginationQueryDto {
   @ApiPropertyOptional({
     description: 'Part of the movie name, case-insensitive',

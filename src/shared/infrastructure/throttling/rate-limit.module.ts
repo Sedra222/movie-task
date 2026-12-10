@@ -5,9 +5,9 @@ import { ThrottlerGuard, ThrottlerModule } from '@nestjs/throttler';
 import type { Env } from '../../../config/env.schema.js';
 
 /**
- * Global rate limit (PLAN §7: 100 requests per minute by default), counted per
+ * Global rate limit (100 requests per minute by default), counted per
  * client IP. Limits come from THROTTLE_TTL_MS and THROTTLE_LIMIT.
- * Routes can tighten it with @Throttle() (e.g. /auth/* in P2) or opt out
+ * Routes can tighten it with @Throttle() (e.g. /auth/*) or opt out
  * with @SkipThrottle(). Over the limit: 429 with a Retry-After header.
  */
 @Module({

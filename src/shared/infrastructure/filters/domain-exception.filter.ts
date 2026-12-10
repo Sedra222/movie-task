@@ -14,7 +14,7 @@ import {
 } from '../../domain/domain-error.js';
 import { sendErrorResponse } from './error-response.js';
 
-/** PLAN §6 "Error mapping": which status each kind of domain error gets. */
+/** Which status each kind of domain error gets. */
 export function statusForDomainError(error: DomainError): HttpStatus {
   if (error instanceof UnauthorizedError) return HttpStatus.UNAUTHORIZED;
   if (error instanceof NotFoundError) return HttpStatus.NOT_FOUND;

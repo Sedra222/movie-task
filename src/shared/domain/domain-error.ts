@@ -3,7 +3,7 @@
  *
  * Services throw these instead of HTTP exceptions, so the domain and
  * application layers know nothing about HTTP. DomainExceptionFilter turns
- * each subclass into a status code (see PLAN §6 "Error mapping").
+ * each subclass into a status code.
  *
  * `code` is a stable, machine-readable value such as "TICKET_ALREADY_USED"
  * that clients can rely on; `message` is for humans.

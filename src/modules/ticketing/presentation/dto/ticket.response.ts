@@ -74,7 +74,7 @@ export class TicketResponse {
   }
 }
 
-/** PLAN §5 WatchHistoryItem {movie, session, watchedAt}, plus the ticket id. */
+/** One watch-history entry: {movie, session, watchedAt}, plus the ticket id. */
 export class WatchHistoryItemResponse {
   @ApiProperty({
     format: 'uuid',

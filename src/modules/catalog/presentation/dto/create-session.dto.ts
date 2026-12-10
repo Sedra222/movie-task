@@ -6,7 +6,7 @@ import {
   type TimeSlotValue,
 } from '../../domain/time-slot.js';
 
-/** PLAN §3: room_number is a smallint. */
+/** `room_number` is a smallint column. */
 const MAX_ROOM_NUMBER = 32_767;
 
 /** POST /movies/:id/sessions, and each item of CreateMovieDto.sessions. */

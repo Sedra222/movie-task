@@ -17,7 +17,7 @@ import { LoginDto } from './dto/login.dto.js';
 import { RegisterDto } from './dto/register.dto.js';
 import { UserResponse } from './dto/user.response.js';
 
-/** Stricter than the global limit (PLAN §7): 5 requests per minute per client. */
+/** Stricter than the global limit: 5 requests per minute per client. */
 const AUTH_THROTTLE = { default: { limit: 5, ttl: 60_000 } };
 
 @ApiTags('auth')

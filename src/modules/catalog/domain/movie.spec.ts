@@ -129,7 +129,7 @@ describe('Movie sessions', () => {
     expect(movie.findSession(session.id)).toBe(session);
   });
 
-  it('refuses a session that has already started or is in the past (A13)', () => {
+  it('refuses a session that has already started or is in the past', () => {
     const movie = newMovie();
 
     // Today 10:00-12:00 started exactly at NOW.
@@ -232,7 +232,7 @@ describe('Movie sessions', () => {
     ).toThrow(SessionNotFoundError);
   });
 
-  it('lists upcoming sessions: not ended yet (A3)', () => {
+  it('lists upcoming sessions: not ended yet', () => {
     const movie = newMovie();
     const session = movie.addSession(
       { ...TOMORROW_10, date: '2026-12-09', timeSlot: '12:00-14:00' },
@@ -280,7 +280,7 @@ describe('Movie.delete', () => {
   });
 });
 
-describe('Movie.allowsAge (A4)', () => {
+describe('Movie.allowsAge', () => {
   it('allows ages at or above the restriction', () => {
     const movie = newMovie();
 

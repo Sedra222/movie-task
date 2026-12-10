@@ -10,7 +10,7 @@ import {
 import { TIME_SLOT_VALUES, type TimeSlotValue } from '../domain/time-slot.js';
 import { MovieOrmEntity } from './movie.orm-entity.js';
 
-/** TypeORM row for "sessions" (PLAN §3). */
+/** TypeORM row for "sessions". */
 @Entity('sessions')
 @Check('CHK_sessions_room_number', '"room_number" >= 1')
 export class SessionOrmEntity {

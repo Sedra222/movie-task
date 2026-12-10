@@ -8,13 +8,13 @@ export interface SessionView {
   endsAt: Date;
 }
 
-/** A movie with the sessions a client should see (upcoming ones, PLAN A3). */
+/** A movie with the sessions a client should see (upcoming ones). */
 export interface MovieView {
   movie: Movie;
   sessions: SessionView[];
 }
 
-/** A session with its movie and instants, for Ticketing (PLAN §4). */
+/** A session with its movie and instants, for Ticketing. */
 export interface SessionDetails {
   movie: Movie;
   session: Session;

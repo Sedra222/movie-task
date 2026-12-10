@@ -24,10 +24,10 @@ export interface ListTicketsInput extends TicketPageQuery {
 }
 
 /**
- * The Ticketing context's application service (PLAN §4: one per module):
+ * The Ticketing context's application service (one per module):
  * buying, watching, "my tickets" and watch history.
  *
- * It talks to other contexts only through their services (PLAN §4):
+ * It talks to other contexts only through their services:
  * IdentityService for the buyer's age (from the database, never from the
  * request) and CatalogService for sessions and movies. Session start and end
  * instants arrive from Catalog already worked out in APP_TIMEZONE, so this
@@ -43,7 +43,7 @@ export class TicketingService {
   ) {}
 
   /**
-   * PLAN §6 "Buying a ticket", in order: session exists (404) -> not started
+   * Buying a ticket, checked in this order: session exists (404) -> not started
    * (422) -> old enough (403) -> not already owned (409) -> save.
    */
   async buyTicket(userId: string, sessionId: string): Promise<TicketView> {
@@ -71,7 +71,7 @@ export class TicketingService {
   }
 
   /**
-   * PLAN §6 "Watching", in order: the caller's own ticket (404) -> unused
+   * Watching, checked in this order: the caller's own ticket (404) -> unused
    * (409) -> session not ended, movie and session not deleted (422) -> old
    * enough (403) -> conditional update (409 if another request won).
    */
@@ -135,7 +135,7 @@ export class TicketingService {
   }
 
   /**
-   * PLAN §6 "History": used tickets, most recently watched first, with their
+   * Watch history: used tickets, most recently watched first, with their
    * movie and session even if those were soft-deleted afterwards.
    */
   async watchHistory(

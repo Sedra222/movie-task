@@ -1,7 +1,7 @@
 import type { MigrationInterface, QueryRunner } from 'typeorm';
 
 /**
- * T08: the "movies" and "sessions" tables (PLAN §3). Generated from the ORM
+ * The "movies" and "sessions" tables. Generated from the ORM
  * entities with `npm run migration:generate`, then simplified: SQLite can't
  * add a foreign key to an existing table, so the generator created
  * "sessions" without it and rebuilt it; here the key is declared up front.
@@ -10,9 +10,9 @@ import type { MigrationInterface, QueryRunner } from 'typeorm';
  * - sessions.movie_id -> movies.id ON DELETE RESTRICT: a movie row can never
  *   be hard-deleted while it has sessions. Deleting a movie in the app
  *   soft-deletes it and its sessions together (Movie.delete()).
- * - Indexes from PLAN §3: movies(name), movies(age_restriction),
- *   sessions(movie_id), sessions(date). The room double-booking index (O2)
- *   comes later, with that feature.
+ * - Indexes: movies(name), movies(age_restriction),
+ *   sessions(movie_id), sessions(date). There is no room double-booking index, because
+ *   that check is not implemented.
  */
 export class CreateCatalog1796864348302 implements MigrationInterface {
   name = 'CreateCatalog1796864348302';

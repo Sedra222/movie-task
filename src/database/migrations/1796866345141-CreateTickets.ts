@@ -1,14 +1,14 @@
 import type { MigrationInterface, QueryRunner } from 'typeorm';
 
 /**
- * Phase P4: the "tickets" table (PLAN §3). Generated from TicketOrmEntity
+ * The "tickets" table. Generated from TicketOrmEntity
  * with `npm run migration:generate`, then simplified like CreateCatalog:
  * the foreign keys are declared in CREATE TABLE instead of rebuilding it.
  *
  * - user_id -> users.id and session_id -> sessions.id, ON DELETE RESTRICT.
- * - UQ_tickets_user_session: one ticket per customer per session (A5); it
+ * - UQ_tickets_user_session: one ticket per customer per session; it
  *   also turns two racing purchases into a single row.
- * - IDX_tickets_user_watched (user_id, watched_at): watch history (PLAN §3).
+ * - IDX_tickets_user_watched (user_id, watched_at): watch history.
  * - IDX_tickets_session_id: Catalog's "unused tickets for these sessions?"
  *   checks before a delete or edit (the unique index starts with user_id,
  *   so it can't serve them).

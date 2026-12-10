@@ -8,7 +8,7 @@ import {
   TicketExpiredError,
 } from './ticketing.errors.js';
 
-/** Derived, never stored (PLAN §3 has no status column; A6, A7). */
+/** Derived, never stored (there is no status column). */
 export const TICKET_STATUSES = ['valid', 'used', 'expired'] as const;
 export type TicketStatus = (typeof TICKET_STATUSES)[number];
 
@@ -29,7 +29,7 @@ export interface TicketProps {
   userId: string;
   sessionId: string;
   purchasedAt: Date;
-  /** null while unused (PLAN §3). Setting it is "watching" (A7). */
+  /** null while unused. Setting it is "watching". */
   watchedAt: Date | null;
 }
 
@@ -41,7 +41,7 @@ export class Ticket {
   private constructor(private props: TicketProps) {}
 
   /**
-   * Buying (PLAN §6): the session must not have started yet (422
+   * Buying: the session must not have started yet (422
    * SESSION_STARTED), then the buyer must be old enough (403 AGE_RESTRICTED).
    * "One ticket per session" needs stored data, so the service checks it.
    */
@@ -105,7 +105,7 @@ export class Ticket {
   }
 
   /**
-   * Watching (PLAN §6, in this order): already used -> 409; session ended
+   * Watching, checked in this order: already used -> 409; session ended
    * or deleted -> 422 TICKET_EXPIRED; too young -> 403. Watching is allowed
    * until the session ends. Ownership (404) is the service's first check.
    */
@@ -118,7 +118,7 @@ export class Ticket {
     this.props = { ...this.props, watchedAt: input.now };
   }
 
-  /** PLAN A6: valid = unused, session not ended, movie and session not deleted. */
+  /** Valid = unused, session not ended, movie and session not deleted. */
   status(
     screening: Pick<Screening, 'endsAt' | 'available'>,
     now: Date,

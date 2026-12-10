@@ -64,7 +64,7 @@ export class InvalidCatalogTimestampError extends BusinessRuleError {
   }
 }
 
-/** PLAN A13: sessions are created and moved only into the future. */
+/** Sessions are created and moved only into the future. */
 export class SessionInPastError extends BusinessRuleError {
   constructor() {
     super('SESSION_IN_PAST', 'The session must start in the future');
@@ -92,7 +92,7 @@ export class SessionNotFoundError extends NotFoundError {
   }
 }
 
-// PLAN A9/A10: deleting or editing is blocked while tickets depend on it. -> 409
+// Deleting or editing is blocked while tickets depend on it. -> 409
 
 export class MovieHasActiveTicketsError extends ConflictError {
   constructor() {

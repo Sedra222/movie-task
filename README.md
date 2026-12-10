@@ -21,12 +21,12 @@ Repository: https://github.com/Sedra222/movie-task
 
 The code follows a DDD layout with one folder per bounded context:
 
-| Module | What it owns |
-|---|---|
-| `identity` | Users, roles, registration, login, JWT, the global auth and role guards, the manager seed |
-| `catalog` | Movies and their sessions (date, time slot, room), listing, filters and sorting |
-| `ticketing` | Tickets, watching a movie, "my tickets" and watch history |
-| `shared` | Domain error types, the clock, request ids, logging, the error filter, pagination, rate limiting |
+| Module      | What it owns                                                                                     |
+| ----------- | ------------------------------------------------------------------------------------------------ |
+| `identity`  | Users, roles, registration, login, JWT, the global auth and role guards, the manager seed        |
+| `catalog`   | Movies and their sessions (date, time slot, room), listing, filters and sorting                  |
+| `ticketing` | Tickets, watching a movie, "my tickets" and watch history                                        |
+| `shared`    | Domain error types, the clock, request ids, logging, the error filter, pagination, rate limiting |
 
 Each context has four layers:
 
@@ -81,35 +81,35 @@ You are now the manager and can create movies and sessions. To try the customer 
 
 Other scripts:
 
-| Script | What it does |
-|---|---|
-| `npm run build` | Compile to `dist/` |
-| `npm run start:prod` | Run the compiled app (`node dist/main`) |
-| `npm run lint` / `npm run lint:check` | ESLint with or without `--fix` |
-| `npm test` | Unit tests |
-| `npm run test:e2e` | End-to-end tests |
-| `npm run test:cov` | Unit tests with coverage |
+| Script                                                       | What it does                             |
+| ------------------------------------------------------------ | ---------------------------------------- |
+| `npm run build`                                              | Compile to `dist/`                       |
+| `npm run start:prod`                                         | Run the compiled app (`node dist/main`)  |
+| `npm run lint` / `npm run lint:check`                        | ESLint with or without `--fix`           |
+| `npm test`                                                   | Unit tests                               |
+| `npm run test:e2e`                                           | End-to-end tests                         |
+| `npm run test:cov`                                           | Unit tests with coverage                 |
 | `npm run migration:generate -- src/database/migrations/Name` | Generate a migration from entity changes |
-| `npm run migration:revert` | Undo the last migration |
+| `npm run migration:revert`                                   | Undo the last migration                  |
 
 ## Environment variables
 
 The app validates these at startup with Zod (`src/config/env.schema.ts`). It refuses to start if a required value is missing or a value is invalid.
 
-| Variable | Required | Default | Rule |
-|---|---|---|---|
-| `NODE_ENV` | no | `development` | `development`, `production` or `test` |
-| `PORT` | no | `3000` | Integer from 1 to 65535 |
-| `DB_PATH` | no | `data/movies.sqlite` | Path of the SQLite file (the folder is created if missing), or `:memory:` |
-| `JWT_SECRET` | **yes** | none | At least 32 characters |
-| `JWT_EXPIRES_IN` | no | `1h` | Seconds, or a number followed by `s`, `m`, `h` or `d` (`900`, `15m`, `7d`) |
-| `APP_TIMEZONE` | no | `UTC` | A valid IANA time zone, such as `Asia/Damascus`. Session dates and time slots are read in this zone. |
-| `THROTTLE_TTL_MS` | no | `60000` | Positive integer, the rate limit window in milliseconds |
-| `THROTTLE_LIMIT` | no | `100` | Positive integer, the number of requests per window per client |
-| `CORS_ORIGINS` | no | empty (no cross-origin access) | Comma-separated list of allowed origins |
-| `SEED_MANAGER_USERNAME` | for `npm run seed` | none | 3 to 30 letters, digits or `_` |
-| `SEED_MANAGER_PASSWORD` | for `npm run seed` | none | 8 to 72 characters |
-| `SEED_MANAGER_AGE` | for `npm run seed` | none | Integer from 1 to 120 |
+| Variable                | Required           | Default                        | Rule                                                                                                 |
+| ----------------------- | ------------------ | ------------------------------ | ---------------------------------------------------------------------------------------------------- |
+| `NODE_ENV`              | no                 | `development`                  | `development`, `production` or `test`                                                                |
+| `PORT`                  | no                 | `3000`                         | Integer from 1 to 65535                                                                              |
+| `DB_PATH`               | no                 | `data/movies.sqlite`           | Path of the SQLite file (the folder is created if missing), or `:memory:`                            |
+| `JWT_SECRET`            | **yes**            | none                           | At least 32 characters                                                                               |
+| `JWT_EXPIRES_IN`        | no                 | `1h`                           | Seconds, or a number followed by `s`, `m`, `h` or `d` (`900`, `15m`, `7d`)                           |
+| `APP_TIMEZONE`          | no                 | `UTC`                          | A valid IANA time zone, such as `Asia/Damascus`. Session dates and time slots are read in this zone. |
+| `THROTTLE_TTL_MS`       | no                 | `60000`                        | Positive integer, the rate limit window in milliseconds                                              |
+| `THROTTLE_LIMIT`        | no                 | `100`                          | Positive integer, the number of requests per window per client                                       |
+| `CORS_ORIGINS`          | no                 | empty (no cross-origin access) | Comma-separated list of allowed origins                                                              |
+| `SEED_MANAGER_USERNAME` | for `npm run seed` | none                           | 3 to 30 letters, digits or `_`                                                                       |
+| `SEED_MANAGER_PASSWORD` | for `npm run seed` | none                           | 8 to 72 characters                                                                                   |
+| `SEED_MANAGER_AGE`      | for `npm run seed` | none                           | Integer from 1 to 120                                                                                |
 
 `.env.example` lists every variable with placeholder values. `.env` is git-ignored.
 
@@ -117,24 +117,24 @@ The app validates these at startup with Zod (`src/config/env.schema.ts`). It ref
 
 Every route except `/auth/*` needs `Authorization: Bearer <accessToken>`. Role names are `MANAGER` and `CUSTOMER`. "Any" means any signed-in user.
 
-| Method | Path | Role | Description |
-|---|---|---|---|
-| POST | `/auth/register` | public | Create an account. Always a CUSTOMER. Returns 201. |
-| POST | `/auth/login` | public | Exchange username and password for an access token. Returns 200. |
-| GET | `/users/me` | any | The signed-in user |
-| GET | `/movies` | any | Paginated list of movies, each with its upcoming sessions. Filters: `name` (substring), `ageRestriction`, `maxAgeRestriction`, `sessionDate`, `eligibleOnly`. Sort: `sortBy` = `name`, `ageRestriction` or `createdAt`, and `order` = `ASC` or `DESC` (default `createdAt DESC`). |
-| GET | `/movies/:id` | any | One movie with its upcoming sessions |
-| POST | `/movies` | MANAGER | Create a movie, optionally with up to 50 sessions in the same request. Returns 201. |
-| PATCH | `/movies/:id` | MANAGER | Change the name and/or age restriction |
-| DELETE | `/movies/:id` | MANAGER | Soft-delete the movie and its sessions. Returns 204. |
-| GET | `/movies/:movieId/sessions` | any | A movie's sessions. Only upcoming ones, unless `includePast=true`. |
-| POST | `/movies/:movieId/sessions` | MANAGER | Add a session. Returns 201. |
-| PATCH | `/movies/:movieId/sessions/:sessionId` | MANAGER | Change the date, time slot or room |
-| DELETE | `/movies/:movieId/sessions/:sessionId` | MANAGER | Soft-delete a session. Returns 204. |
-| POST | `/me/tickets` | CUSTOMER | Buy a ticket: `{ "sessionId": "..." }`. Returns 201. |
-| GET | `/me/tickets` | CUSTOMER | My tickets, paginated, optionally `?status=valid\|used\|expired` |
-| POST | `/me/watch-history` | CUSTOMER | Watch a movie with one of my tickets: `{ "ticketId": "..." }`. Returns 201. |
-| GET | `/me/watch-history` | CUSTOMER | Movies I watched, most recent first, paginated |
+| Method | Path                                   | Role     | Description                                                                                                                                                                                                                                                                       |
+| ------ | -------------------------------------- | -------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| POST   | `/auth/register`                       | public   | Create an account. Always a CUSTOMER. Returns 201.                                                                                                                                                                                                                                |
+| POST   | `/auth/login`                          | public   | Exchange username and password for an access token. Returns 200.                                                                                                                                                                                                                  |
+| GET    | `/users/me`                            | any      | The signed-in user                                                                                                                                                                                                                                                                |
+| GET    | `/movies`                              | any      | Paginated list of movies, each with its upcoming sessions. Filters: `name` (substring), `ageRestriction`, `maxAgeRestriction`, `sessionDate`, `eligibleOnly`. Sort: `sortBy` = `name`, `ageRestriction` or `createdAt`, and `order` = `ASC` or `DESC` (default `createdAt DESC`). |
+| GET    | `/movies/:id`                          | any      | One movie with its upcoming sessions                                                                                                                                                                                                                                              |
+| POST   | `/movies`                              | MANAGER  | Create a movie, optionally with up to 50 sessions in the same request. Returns 201.                                                                                                                                                                                               |
+| PATCH  | `/movies/:id`                          | MANAGER  | Change the name and/or age restriction                                                                                                                                                                                                                                            |
+| DELETE | `/movies/:id`                          | MANAGER  | Soft-delete the movie and its sessions. Returns 204.                                                                                                                                                                                                                              |
+| GET    | `/movies/:movieId/sessions`            | any      | A movie's sessions. Only upcoming ones, unless `includePast=true`.                                                                                                                                                                                                                |
+| POST   | `/movies/:movieId/sessions`            | MANAGER  | Add a session. Returns 201.                                                                                                                                                                                                                                                       |
+| PATCH  | `/movies/:movieId/sessions/:sessionId` | MANAGER  | Change the date, time slot or room                                                                                                                                                                                                                                                |
+| DELETE | `/movies/:movieId/sessions/:sessionId` | MANAGER  | Soft-delete a session. Returns 204.                                                                                                                                                                                                                                               |
+| POST   | `/me/tickets`                          | CUSTOMER | Buy a ticket: `{ "sessionId": "..." }`. Returns 201.                                                                                                                                                                                                                              |
+| GET    | `/me/tickets`                          | CUSTOMER | My tickets, paginated, optionally `?status=valid\|used\|expired`                                                                                                                                                                                                                  |
+| POST   | `/me/watch-history`                    | CUSTOMER | Watch a movie with one of my tickets: `{ "ticketId": "..." }`. Returns 201.                                                                                                                                                                                                       |
+| GET    | `/me/watch-history`                    | CUSTOMER | Movies I watched, most recent first, paginated                                                                                                                                                                                                                                    |
 
 A session has a `date` (`YYYY-MM-DD`), a `timeSlot` and a `roomNumber` (an integer of 1 or more). The time slot is one of `10:00-12:00`, `12:00-14:00`, `14:00-16:00`, `16:00-18:00`, `18:00-20:00`, `20:00-22:00` or `22:00-00:00`. Responses also include the computed `startsAt` and `endsAt` as UTC timestamps.
 
@@ -160,15 +160,15 @@ A session has a `date` (`YYYY-MM-DD`), a `timeSlot` and a `roomNumber` (an integ
 
 `code` is stable, so clients should match on it rather than on `message`. For validation errors (400, `VALIDATION_FAILED`), `message` is a list of the failing fields. `requestId` is also returned in the `X-Request-Id` response header and appears in the logs.
 
-| Status | Meaning |
-|---|---|
-| 400 | Invalid body, query or path parameter. Unknown body fields are rejected too, so sending `role` at registration fails. |
-| 401 | No token, a bad or expired token, or wrong login credentials (`INVALID_CREDENTIALS`, the same answer for an unknown user and a wrong password) |
-| 403 | Wrong role, or too young for the movie (`AGE_RESTRICTED`) |
-| 404 | Unknown, deleted, or not yours (`MOVIE_NOT_FOUND`, `SESSION_NOT_FOUND`, `TICKET_NOT_FOUND`) |
-| 409 | Conflicts with current state (`USERNAME_TAKEN`, `TICKET_ALREADY_OWNED`, `TICKET_ALREADY_USED`, `MOVIE_HAS_ACTIVE_TICKETS`, `SESSION_HAS_ACTIVE_TICKETS`, `SESSION_HAS_TICKETS`) |
-| 422 | Valid input that breaks a business rule (`SESSION_IN_PAST`, `SESSION_STARTED`, `TICKET_EXPIRED`) |
-| 429 | Rate limit exceeded |
+| Status | Meaning                                                                                                                                                                         |
+| ------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 400    | Invalid body, query or path parameter. Unknown body fields are rejected too, so sending `role` at registration fails.                                                           |
+| 401    | No token, a bad or expired token, or wrong login credentials (`INVALID_CREDENTIALS`, the same answer for an unknown user and a wrong password)                                  |
+| 403    | Wrong role, or too young for the movie (`AGE_RESTRICTED`)                                                                                                                       |
+| 404    | Unknown, deleted, or not yours (`MOVIE_NOT_FOUND`, `SESSION_NOT_FOUND`, `TICKET_NOT_FOUND`)                                                                                     |
+| 409    | Conflicts with current state (`USERNAME_TAKEN`, `TICKET_ALREADY_OWNED`, `TICKET_ALREADY_USED`, `MOVIE_HAS_ACTIVE_TICKETS`, `SESSION_HAS_ACTIVE_TICKETS`, `SESSION_HAS_TICKETS`) |
+| 422    | Valid input that breaks a business rule (`SESSION_IN_PAST`, `SESSION_STARTED`, `TICKET_EXPIRED`)                                                                                |
+| 429    | Rate limit exceeded                                                                                                                                                             |
 
 ## Business rules
 
@@ -205,7 +205,7 @@ The task description left several points open. This is what I decided and implem
 
 ## Design decisions
 
-**Approach.** Before writing code, I wrote [docs/PLAN.md](docs/PLAN.md). It lists:
+**Approach.** Before writing code, I wrote a plan covering:
 
 - the requirements
 - every open question in the task with the answer I chose (the [Assumptions](#assumptions) above)
@@ -223,9 +223,9 @@ I then built the project in phases:
 5. ticketing
 6. documentation
 
-Each phase came with its own unit and e2e tests and ended with a passing CI run and a commit. Where the code had to differ from the plan, I wrote down what changed and why.
+Each phase came with its own unit and e2e tests and ended with a passing CI run and a commit. Where the code had to differ from the plan, I wrote down what changed and why in [docs/DECISIONS.md](docs/DECISIONS.md).
 
-I made the decisions per task and recorded each with its reasoning in [docs/DECISIONS.md](docs/DECISIONS.md). These are the main ones:
+That file records every decision with its reasoning, grouped by topic. These are the main ones:
 
 - **SQLite instead of PostgreSQL.** My plan said PostgreSQL. Docker wasn't available on my machine and the deadline was short. SQLite needs no server, and the tests run against an in-memory database, so `npm test` needs nothing installed. TypeORM hides most of the dialect, so moving to PostgreSQL means a new connection config and regenerated migrations. `synchronize` is off: the schema comes only from migrations, and the app applies pending ones at startup.
 
@@ -282,6 +282,7 @@ Tests set `DB_PATH=:memory:`, so they never touch `data/movies.sqlite`. CI (`.gi
   - Automatic deployment.
 
   Sorting and filtering of the movie list are done.
+
 - **Not included:** refresh tokens, logout or token revocation (tokens stay valid until `JWT_EXPIRES_IN`), payments, and a health endpoint.
 
 ## Project structure
@@ -290,9 +291,7 @@ Tests set `DB_PATH=:memory:`, so they never touch `data/movies.sqlite`. CI (`.gi
 .
 ├── .github/workflows/ci.yml      lint, unit, e2e and build on Node 22
 ├── docs/
-│   ├── PLAN.md                   the original blueprint
-│   ├── DECISIONS.md              decisions and deviations, per task
-│   └── learning/                 study notes per task (Arabic)
+│   └── DECISIONS.md              design decisions and their reasons, by topic
 ├── src/
 │   ├── main.ts                   creates the app, Swagger, listens on PORT
 │   ├── app.module.ts             root module

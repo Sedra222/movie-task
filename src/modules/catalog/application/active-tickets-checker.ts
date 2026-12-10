@@ -1,6 +1,6 @@
 /**
  * Port: what Catalog needs to know about tickets before it deletes or edits
- * (PLAN A9, A10). Catalog decides which sessions matter (it owns the "has
+ * a movie or session. Catalog decides which sessions matter (it owns the "has
  * this session ended?" rule); the implementation only looks at tickets.
  *
  * The real implementation (TypeOrmActiveTicketsChecker) comes from
@@ -10,7 +10,7 @@
 export interface ActiveTicketsChecker {
   /** Whether any of these sessions has a ticket that hasn't been used yet. */
   hasUnusedTickets(sessionIds: readonly string[]): Promise<boolean>;
-  /** Whether any ticket at all was ever sold for this session (A10). */
+  /** Whether any ticket at all was ever sold for this session. */
   hasTickets(sessionId: string): Promise<boolean>;
 }
 

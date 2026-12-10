@@ -1,7 +1,7 @@
 import type { MigrationInterface, QueryRunner } from 'typeorm';
 
 /**
- * T05: the "users" table (PLAN §3). Generated from UserOrmEntity with
+ * The "users" table. Generated from UserOrmEntity with
  * `npm run migration:generate`, then formatted.
  * - username: unique index; the domain stores it lowercase.
  * - age: CHECK 1-120, the same range the domain User enforces.

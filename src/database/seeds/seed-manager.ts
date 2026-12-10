@@ -1,4 +1,4 @@
-// Creates the first MANAGER account (PLAN A1): public registration only ever
+// Creates the first MANAGER account: public registration only ever
 // creates customers. Reads SEED_MANAGER_USERNAME, SEED_MANAGER_PASSWORD and
 // SEED_MANAGER_AGE from the environment or .env.
 //

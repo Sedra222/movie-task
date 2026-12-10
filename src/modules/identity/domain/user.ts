@@ -10,7 +10,7 @@ import {
   InvalidUserTimestampError,
 } from './user.errors.js';
 
-// PLAN §3 (users table) and §5 (RegisterDto).
+// Limits shared by the users table and RegisterDto.
 export const USERNAME_MIN_LENGTH = 3;
 export const USERNAME_MAX_LENGTH = 30;
 export const MIN_AGE = 1;
@@ -41,7 +41,7 @@ export interface CreateUserInput {
   /** Already hashed (bcrypt). The domain never sees the plain password. */
   passwordHash: string;
   age: number;
-  /** Defaults to CUSTOMER: public registration never creates a manager (PLAN A1). */
+  /** Defaults to CUSTOMER: public registration never creates a manager. */
   role?: Role;
   /** "Now", taken from the Clock by the caller. */
   now: Date;

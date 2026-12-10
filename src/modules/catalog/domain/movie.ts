@@ -11,7 +11,7 @@ import {
 } from './catalog.errors.js';
 import { Session, type SessionSchedule } from './session.js';
 
-// PLAN §3 (movies table) and §5 (CreateMovieDto).
+// Limits shared by the movies table and CreateMovieDto.
 export const MOVIE_NAME_MAX_LENGTH = 200;
 export const MIN_AGE_RESTRICTION = 0;
 export const MAX_AGE_RESTRICTION = 21;
@@ -25,7 +25,7 @@ export interface MovieProps extends MovieDetails {
   id: string;
   createdAt: Date;
   updatedAt: Date;
-  /** Soft delete (PLAN A9): watch history keeps pointing at the movie. */
+  /** Soft delete: watch history keeps pointing at the movie. */
   deletedAt: Date | null;
   sessions: Session[];
 }
@@ -116,12 +116,12 @@ export class Movie {
     return [...this.allSessions];
   }
 
-  /** PLAN §6 / A3: sessions that haven't ended yet, earliest first. */
+  /** Sessions that haven't ended yet, earliest first. */
   upcomingSessions(now: Date, timeZone: string): Session[] {
     return this.sessions.filter((session) => session.isUpcoming(now, timeZone));
   }
 
-  /** PLAN A4: may someone of this age buy a ticket or watch? */
+  /** May someone of this age buy a ticket or watch? */
   allowsAge(age: number): boolean {
     return age >= this.ageRestriction;
   }
@@ -169,14 +169,14 @@ export class Movie {
     return session;
   }
 
-  /** Soft-deletes one session. Blocking it while tickets are active is the service's job (PLAN A9). */
+  /** Soft-deletes one session. Blocking it while tickets are active is the service's job. */
   removeSession(sessionId: string, now: Date): Session {
     const session = this.requireSession(sessionId);
     session.markDeleted(now);
     return session;
   }
 
-  /** Soft-deletes the movie and all its sessions (PLAN §6 "Deletes"). */
+  /** Soft-deletes the movie and all its sessions. */
   delete(now: Date): void {
     this.assertNotDeleted();
     for (const session of this.allSessions) session.markDeleted(now);

@@ -22,7 +22,7 @@ import { CreateSessionDto } from './create-session.dto.js';
 /** Most sessions one create request may carry. */
 export const MAX_SESSIONS_PER_REQUEST = 50;
 
-/** POST /movies (PLAN §5). */
+/** POST /movies. */
 export class CreateMovieDto {
   @ApiProperty({
     example: 'Arrival',

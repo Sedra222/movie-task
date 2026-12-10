@@ -1,7 +1,7 @@
 import { zonedTimeToUtc } from '../../../shared/domain/zoned-time.js';
 import { InvalidTimeSlotError } from './catalog.errors.js';
 
-/** The seven fixed two-hour slots (PLAN §6). The last one ends at midnight. */
+/** The seven fixed two-hour slots. The last one ends at midnight. */
 export const TIME_SLOT_VALUES = [
   '10:00-12:00',
   '12:00-14:00',
@@ -47,7 +47,7 @@ export class TimeSlot {
     return zonedTimeToUtc(date, this.startHour, timeZone);
   }
 
-  /** The instant it ends; 22:00-00:00 ends at midnight starting the next day (PLAN A8). */
+  /** The instant it ends; 22:00-00:00 ends at midnight starting the next day. */
   endsAt(date: string, timeZone: string): Date {
     return zonedTimeToUtc(date, this.startHour + SLOT_HOURS, timeZone);
   }

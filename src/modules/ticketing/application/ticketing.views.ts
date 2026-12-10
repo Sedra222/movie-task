@@ -8,7 +8,7 @@ export interface TicketView {
   details: SessionDetails;
 }
 
-/** One watched movie (PLAN §5 WatchHistoryItem {movie, session, watchedAt}). */
+/** One watched movie ({movie, session, watchedAt}). */
 export interface WatchHistoryItemView {
   ticket: Ticket;
   watchedAt: Date;

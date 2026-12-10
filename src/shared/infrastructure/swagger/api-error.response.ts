@@ -1,7 +1,7 @@
 import { ApiProperty } from '@nestjs/swagger';
 import type { ErrorResponseBody } from '../filters/error-response.js';
 
-/** OpenAPI schema of the uniform error body (PLAN §6), for @Api...Response({ type }). */
+/** OpenAPI schema of the uniform error body, for @Api...Response({ type }). */
 export class ApiErrorResponse implements ErrorResponseBody {
   @ApiProperty({ example: 404 })
   statusCode: number;

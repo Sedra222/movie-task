@@ -1,4 +1,4 @@
-/** The shape of every paginated list response (PLAN §5). */
+/** The shape of every paginated list response. */
 export interface Paginated<T> {
   items: T[];
   meta: {

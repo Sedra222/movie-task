@@ -3,7 +3,7 @@ import { Transform } from 'class-transformer';
 import { IsBoolean, IsOptional } from 'class-validator';
 import { parseBooleanQuery } from '../../../../shared/infrastructure/validation/boolean-query.js';
 
-/** GET /movies/:id/sessions (PLAN §5). */
+/** GET /movies/:id/sessions. */
 export class ListSessionsQueryDto {
   @ApiPropertyOptional({
     description: 'Also return sessions that have already ended',

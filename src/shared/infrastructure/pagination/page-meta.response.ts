@@ -1,6 +1,6 @@
 import { ApiProperty } from '@nestjs/swagger';
 
-/** OpenAPI schema of `meta` in every paginated response (PLAN §5). */
+/** OpenAPI schema of `meta` in every paginated response. */
 export class PageMetaResponse {
   @ApiProperty({ example: 1 })
   page: number;

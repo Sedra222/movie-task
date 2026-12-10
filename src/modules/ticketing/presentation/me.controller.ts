@@ -31,8 +31,8 @@ import {
 import { WatchMovieDto } from './dto/watch-movie.dto.js';
 
 /**
- * The signed-in customer's tickets and watch history (PLAN §5). Customers
- * only: a manager gets 403 (PLAN §6 "Roles").
+ * The signed-in customer's tickets and watch history. Customers
+ * only: a manager gets 403.
  */
 @ApiTags('me')
 @ApiBearerAuth()

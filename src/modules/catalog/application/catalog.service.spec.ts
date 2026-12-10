@@ -68,7 +68,7 @@ describe('CatalogService', () => {
   });
 
   describe('getMovie and listMovies', () => {
-    it('returns only upcoming sessions (PLAN A3)', async () => {
+    it('returns only upcoming sessions', async () => {
       const { movie } = await service.createMovie({
         name: 'Arrival',
         sessions: [TODAY_NOON, TOMORROW],
@@ -172,7 +172,7 @@ describe('CatalogService', () => {
       expect(movies.all()[0].isDeleted).toBe(false);
     });
 
-    it('allows the delete once those sessions have ended (A9)', async () => {
+    it('allows the delete once those sessions have ended', async () => {
       const { movie, sessions } = await createArrival();
       tickets.unusedTicketSessions.add(sessions[0].session.id);
       clock.set(new Date('2026-12-10T12:00:00.000Z')); // 10:00-12:00 ended
@@ -211,7 +211,7 @@ describe('CatalogService', () => {
       ).toHaveLength(2);
     });
 
-    it('updates a session unless tickets were sold (409, PLAN A10)', async () => {
+    it('updates a session unless tickets were sold (409)', async () => {
       const { movie, sessions } = await createArrival();
       const sessionId = sessions[0].session.id;
 

@@ -40,14 +40,14 @@ export interface ListMoviesInput {
   offset: number;
   limit: number;
   filter?: MovieFilter;
-  /** Only movies this age may watch (PLAN O3 `eligibleOnly`). */
+  /** Only movies this age may watch (`eligibleOnly`). */
   viewerAge?: number;
   sortBy?: MovieSortField;
   order?: SortOrder;
 }
 
 /**
- * The Catalog context's application service (PLAN §4: one per module):
+ * The Catalog context's application service (one per module):
  * movie and session use cases for the controllers, and the reads Ticketing
  * needs (getSessionForPurchase). Other contexts use this service, never the
  * repository.
@@ -86,7 +86,7 @@ export class CatalogService {
     return this.toMovieView(await this.requireMovie(id), this.clock.now());
   }
 
-  /** Movies that aren't deleted, each with its upcoming sessions (PLAN A3). */
+  /** Movies that aren't deleted, each with its upcoming sessions. */
   async listMovies(
     input: ListMoviesInput,
   ): Promise<{ items: MovieView[]; total: number }> {
@@ -124,7 +124,7 @@ export class CatalogService {
 
   /**
    * Soft-deletes the movie and its sessions. 409 while any session that
-   * hasn't ended has unused tickets (PLAN A9).
+   * hasn't ended has unused tickets.
    */
   async deleteMovie(id: string): Promise<void> {
     const movie = await this.requireMovie(id);
@@ -163,7 +163,7 @@ export class CatalogService {
     return this.toSessionView(session);
   }
 
-  /** 409 once any ticket was sold (PLAN A10); the new time must be in the future (A13). */
+  /** 409 once any ticket was sold; the new time must be in the future. */
   async updateSession(
     movieId: string,
     sessionId: string,
@@ -184,7 +184,7 @@ export class CatalogService {
     return this.toSessionView(session);
   }
 
-  /** Soft-deletes the session. 409 while it hasn't ended and has unused tickets (PLAN A9). */
+  /** Soft-deletes the session. 409 while it hasn't ended and has unused tickets. */
   async deleteSession(movieId: string, sessionId: string): Promise<void> {
     const movie = await this.requireMovie(movieId);
     const session = requireSession(movie, sessionId);
@@ -202,7 +202,7 @@ export class CatalogService {
   // ---- For other contexts -------------------------------------------------
 
   /**
-   * The session and its movie, for Ticketing to sell a ticket (PLAN §4).
+   * The session and its movie, for Ticketing to sell a ticket.
    * 404 if either is deleted or unknown. Ticketing applies the purchase
    * rules (started, age, duplicate) itself.
    */
@@ -216,8 +216,8 @@ export class CatalogService {
   /**
    * Sessions with their movies, **including soft-deleted ones**, keyed by
    * session id; unknown ids are left out. For Ticketing's watch, ticket
-   * list and watch history, which must still show what was deleted later
-   * (PLAN §6 "History"). Check `movie.isDeleted` / `session.isDeleted`.
+   * list and watch history, which must still show what was deleted later.
+   * Check `movie.isDeleted` / `session.isDeleted`.
    */
   async getSessionDetails(
     sessionIds: readonly string[],

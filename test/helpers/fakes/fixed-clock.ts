@@ -1,6 +1,6 @@
 import type { Clock } from '../../../src/shared/domain/clock.js';
 
-/** A Clock that always returns the same time (PLAN §8 "FixedClock"). */
+/** A Clock that always returns the same time. */
 export class FixedClock implements Clock {
   constructor(private time: Date) {}
 

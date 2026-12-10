@@ -15,7 +15,7 @@ import { UserResponse } from './dto/user.response.js';
 @ApiUnauthorizedResponse({ description: 'Missing, invalid or expired token' })
 @Controller('users')
 export class UsersController {
-  /** PLAN §5: the signed-in user's own profile. */
+  /** The signed-in user's own profile. */
   @Get('me')
   @ApiOperation({ summary: 'Get the signed-in user' })
   @ApiOkResponse({ type: UserResponse })

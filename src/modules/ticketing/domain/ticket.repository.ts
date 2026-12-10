@@ -11,12 +11,12 @@ export interface TicketRepository {
   existsForUserAndSession(userId: string, sessionId: string): Promise<boolean>;
   /**
    * Stores a new ticket. Throws TicketAlreadyOwnedError if the unique
-   * (user, session) index rejects it: two purchases racing (PLAN §6 step 4).
+   * (user, session) index rejects it: two purchases racing.
    */
   insert(ticket: Ticket): Promise<void>;
   /**
    * Stores watchedAt with `UPDATE ... WHERE watched_at IS NULL`. Returns
-   * false if another request used the ticket first (PLAN §6 watching step 5).
+   * false if another request used the ticket first.
    */
   markWatched(ticket: Ticket): Promise<boolean>;
   /** All of a user's tickets, newest purchase first. */

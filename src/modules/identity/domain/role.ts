@@ -1,4 +1,4 @@
-/** What a user is allowed to do (PLAN §6 "Roles"). */
+/** What a user is allowed to do. */
 export enum Role {
   /** Manages the catalog: movies and sessions. */
   MANAGER = 'MANAGER',

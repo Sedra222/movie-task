@@ -1,7 +1,7 @@
 import { Check, Column, Entity, Index, PrimaryColumn } from 'typeorm';
 
 /**
- * TypeORM row for "movies" (PLAN §3). Persistence only: rules live in the
+ * TypeORM row for "movies". Persistence only: rules live in the
  * domain Movie, and MovieMapper converts between the two. The schema comes
  * from the CreateCatalog migration, never from synchronize.
  */
@@ -12,7 +12,7 @@ export class MovieOrmEntity {
   @PrimaryColumn({ type: 'varchar', length: 36 })
   id: string;
 
-  // Indexed for the name filter and sort (O3).
+  // Indexed for the name filter and sort.
   @Index('IDX_movies_name')
   @Column({ type: 'varchar', length: 200 })
   name: string;

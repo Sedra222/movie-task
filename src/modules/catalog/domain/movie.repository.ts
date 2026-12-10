@@ -1,6 +1,6 @@
 import type { Movie } from './movie.js';
 
-/** Columns a movie list can be sorted by (PLAN §5, O3: a whitelist). */
+/** Columns a movie list can be sorted by (a whitelist). */
 export const MOVIE_SORT_FIELDS = [
   'name',
   'ageRestriction',
@@ -35,7 +35,7 @@ export interface MovieListQuery {
  */
 export interface MovieRepository {
   findById(id: string): Promise<Movie | null>;
-  /** The movie that owns this session, for buying a ticket (PLAN §4). */
+  /** The movie that owns this session, for buying a ticket. */
   findBySessionId(sessionId: string): Promise<Movie | null>;
   /**
    * The movies owning these sessions, **soft-deleted ones included**, each

@@ -2,7 +2,7 @@ import { Check, Column, Entity, Index, PrimaryColumn } from 'typeorm';
 import { Role } from '../domain/role.js';
 
 /**
- * TypeORM row for the "users" table (PLAN §3). Persistence only: business
+ * TypeORM row for the "users" table. Persistence only: business
  * rules live in the domain User, and UserMapper converts between the two.
  *
  * The schema is created by the CreateUsers migration, never by synchronize;

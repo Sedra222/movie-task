@@ -7,7 +7,7 @@ export interface AccessTokenPayload {
   role: Role;
 }
 
-/** Body of a successful login (PLAN §5). */
+/** Body of a successful login. */
 export interface AccessToken {
   accessToken: string;
   tokenType: 'Bearer';

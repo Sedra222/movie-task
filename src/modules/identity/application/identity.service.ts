@@ -30,7 +30,7 @@ export interface SeedManagerResult {
 }
 
 /**
- * The Identity context's application service (PLAN §4: one per module):
+ * The Identity context's application service (one per module):
  * registration, login, token checks and the manager seed. Other contexts use
  * it (findById), never the repository.
  */
@@ -43,7 +43,7 @@ export class IdentityService {
     private readonly jwt: JwtService,
   ) {}
 
-  /** Public registration. Always a CUSTOMER (PLAN A1); managers come from the seed. */
+  /** Public registration. Always a CUSTOMER; managers come from the seed. */
   async register(input: RegisterInput): Promise<User> {
     return this.createUser(input, Role.CUSTOMER);
   }

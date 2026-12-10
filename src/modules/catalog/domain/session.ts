@@ -27,7 +27,7 @@ export interface SessionProps {
   roomNumber: number;
   createdAt: Date;
   updatedAt: Date;
-  /** Soft delete (PLAN A9): set once, never cleared. */
+  /** Soft delete: set once, never cleared. */
   deletedAt: Date | null;
 }
 
@@ -113,19 +113,19 @@ export class Session {
     return this.timeSlot.endsAt(this.date, timeZone);
   }
 
-  /** PLAN §6: upcoming means it hasn't ended yet. */
+  /** Upcoming means it hasn't ended yet. */
   isUpcoming(now: Date, timeZone: string): boolean {
     return this.endsAt(timeZone).getTime() > now.getTime();
   }
 
-  /** PLAN A11: tickets can be bought only before this. */
+  /** Tickets can be bought only before this. */
   hasStarted(now: Date, timeZone: string): boolean {
     return this.startsAt(timeZone).getTime() <= now.getTime();
   }
 
   /**
    * Used by Movie.updateSession. The new schedule must start in the future.
-   * "No changes once tickets are sold" (PLAN A10) needs ticket data, so the
+   * "No changes once tickets are sold" needs ticket data, so the
    * application service checks it before calling this.
    */
   reschedule(

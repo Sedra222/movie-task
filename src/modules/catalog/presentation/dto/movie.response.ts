@@ -48,7 +48,7 @@ export class MovieResponse {
   }
 }
 
-/** GET /movies: `{ items, meta: { page, limit, total } }` (PLAN §5). */
+/** GET /movies: `{ items, meta: { page, limit, total } }`. */
 export class MoviePageResponse {
   @ApiProperty({ type: [MovieResponse] })
   items: MovieResponse[];

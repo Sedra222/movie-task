@@ -10,13 +10,13 @@ import { SessionOrmEntity } from '../../catalog/infrastructure/session.orm-entit
 import { UserOrmEntity } from '../../identity/infrastructure/user.orm-entity.js';
 
 /**
- * TypeORM row for "tickets" (PLAN §3). Status is not stored: it follows
+ * TypeORM row for "tickets". Status is not stored: it follows
  * from watched_at and the session (see Ticket.status()).
  */
 @Entity('tickets')
-// PLAN A5: one ticket per customer per session; also the race guard.
+// One ticket per customer per session; also the race guard.
 @Index('UQ_tickets_user_session', ['userId', 'sessionId'], { unique: true })
-// PLAN §3: watch history and "my tickets" by user.
+// Watch history and "my tickets" by user.
 @Index('IDX_tickets_user_watched', ['userId', 'watchedAt'])
 export class TicketOrmEntity {
   @PrimaryColumn({ type: 'varchar', length: 36 })
