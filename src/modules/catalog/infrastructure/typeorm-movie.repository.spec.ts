@@ -5,6 +5,7 @@ import { AppModule } from '../../../app.module.js';
 import { Movie } from '../domain/movie.js';
 import {
   MOVIE_REPOSITORY,
+  type MovieListQuery,
   type MovieRepository,
 } from '../domain/movie.repository.js';
 import { TypeOrmMovieRepository } from './typeorm-movie.repository.js';
@@ -36,8 +37,24 @@ describe('TypeOrmMovieRepository', () => {
     await moduleRef.close();
   });
 
-  function newMovie(name = 'Arrival', now = NOW): Movie {
-    return Movie.create({ name, ageRestriction: 13, now });
+  function newMovie(name = 'Arrival', now = NOW, ageRestriction = 13): Movie {
+    return Movie.create({ name, ageRestriction, now });
+  }
+
+  function query(overrides: Partial<MovieListQuery> = {}): MovieListQuery {
+    return {
+      offset: 0,
+      limit: 10,
+      filter: {},
+      sortBy: 'createdAt',
+      order: 'DESC',
+      ...overrides,
+    };
+  }
+
+  async function names(overrides: Partial<MovieListQuery>): Promise<string[]> {
+    const page = await movies.findPage(query(overrides));
+    return page.items.map((movie) => movie.name);
   }
 
   it('is bound to the MOVIE_REPOSITORY token', () => {
@@ -122,7 +139,7 @@ describe('TypeOrmMovieRepository', () => {
 
     expect(await movies.findById(movie.id)).toBeNull();
     expect(await movies.findBySessionId(session.id)).toBeNull();
-    expect((await movies.findPage({ offset: 0, limit: 10 })).total).toBe(0);
+    expect((await movies.findPage(query())).total).toBe(0);
     const rows = await dataSource.query<{ deleted_at: string | null }[]>(
       `SELECT deleted_at FROM "sessions" WHERE id = ?`,
       [session.id],
@@ -137,10 +154,99 @@ describe('TypeOrmMovieRepository', () => {
       );
     }
 
-    const page = await movies.findPage({ offset: 1, limit: 1 });
+    const page = await movies.findPage(query({ offset: 1, limit: 1 }));
 
     expect(page.total).toBe(3);
     expect(page.items.map((m) => m.name)).toEqual(['Movie 1']);
+  });
+
+  describe('findPage filters and sorting', () => {
+    beforeEach(async () => {
+      const seconds = (n: number) => new Date(NOW.getTime() + n * 1000);
+      const arrival = newMovie('Arrival', seconds(0), 13);
+      arrival.addSession(SCHEDULE, NOW, TZ);
+      await movies.save(arrival);
+      await movies.save(newMovie('barbie', seconds(1), 0));
+      const cars = newMovie('Cars', seconds(2), 7);
+      cars.addSession({ ...SCHEDULE, date: '2026-12-11' }, NOW, TZ);
+      await movies.save(cars);
+      await movies.save(newMovie('100% Wolf', seconds(3), 7));
+    });
+
+    it('sorts by a whitelisted column, names case-insensitively', async () => {
+      expect(await names({ sortBy: 'name', order: 'ASC' })).toEqual([
+        '100% Wolf',
+        'Arrival',
+        'barbie',
+        'Cars',
+      ]);
+      expect(await names({ sortBy: 'ageRestriction', order: 'DESC' })).toEqual(
+        // Ties (7) are broken by id, so only check the ends.
+        expect.arrayContaining(['Arrival', 'barbie']) as string[],
+      );
+      expect(
+        (await names({ sortBy: 'ageRestriction', order: 'DESC' }))[0],
+      ).toBe('Arrival');
+      expect(await names({ sortBy: 'createdAt', order: 'ASC' })).toEqual([
+        'Arrival',
+        'barbie',
+        'Cars',
+        '100% Wolf',
+      ]);
+    });
+
+    it('filters by part of the name, ignoring case', async () => {
+      expect(await names({ filter: { nameContains: 'AR' } })).toEqual(
+        expect.arrayContaining(['Arrival', 'barbie', 'Cars']) as string[],
+      );
+      expect(await names({ filter: { nameContains: 'rriv' } })).toEqual([
+        'Arrival',
+      ]);
+    });
+
+    it('treats % and _ in the name filter literally', async () => {
+      expect(await names({ filter: { nameContains: '%' } })).toEqual([
+        '100% Wolf',
+      ]);
+      expect(await names({ filter: { nameContains: '_' } })).toEqual([]);
+    });
+
+    it('filters by exact and maximum age restriction', async () => {
+      const page = await movies.findPage(
+        query({ filter: { ageRestriction: 7 } }),
+      );
+      expect(page.total).toBe(2);
+      expect(await names({ filter: { maxAgeRestriction: 7 } })).not.toContain(
+        'Arrival',
+      );
+    });
+
+    it('filters by a date with a non-deleted session', async () => {
+      expect(await names({ filter: { sessionDate: '2026-12-10' } })).toEqual([
+        'Arrival',
+      ]);
+      expect(await names({ filter: { sessionDate: '2026-12-11' } })).toEqual([
+        'Cars',
+      ]);
+      expect(await names({ filter: { sessionDate: '2026-12-12' } })).toEqual(
+        [],
+      );
+    });
+
+    it('combines filters with pagination and counts all matches', async () => {
+      const page = await movies.findPage(
+        query({
+          filter: { maxAgeRestriction: 7 },
+          sortBy: 'name',
+          order: 'ASC',
+          offset: 1,
+          limit: 1,
+        }),
+      );
+
+      expect(page.total).toBe(3);
+      expect(page.items.map((m) => m.name)).toEqual(['barbie']);
+    });
   });
 
   it('returns null for unknown ids', async () => {

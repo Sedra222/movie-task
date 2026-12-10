@@ -3,7 +3,7 @@ import { InjectDataSource, InjectRepository } from '@nestjs/typeorm';
 import { DataSource, In, IsNull, Repository } from 'typeorm';
 import type { Movie } from '../domain/movie.js';
 import type {
-  MoviePageQuery,
+  MovieListQuery,
   MovieRepository,
 } from '../domain/movie.repository.js';
 import { MovieMapper } from './movie.mapper.js';
@@ -37,14 +37,55 @@ export class TypeOrmMovieRepository implements MovieRepository {
   }
 
   async findPage(
-    query: MoviePageQuery,
+    query: MovieListQuery,
   ): Promise<{ items: Movie[]; total: number }> {
-    const [rows, total] = await this.movieRows.findAndCount({
-      where: { deletedAt: IsNull() },
-      order: { createdAt: 'DESC', id: 'ASC' },
-      skip: query.offset,
-      take: query.limit,
-    });
+    const { filter } = query;
+    const qb = this.movieRows
+      .createQueryBuilder('movie')
+      .where('movie.deletedAt IS NULL');
+
+    if (filter.nameContains !== undefined) {
+      qb.andWhere("movie.name LIKE :name ESCAPE '\\'", {
+        name: `%${escapeLike(filter.nameContains)}%`,
+      });
+    }
+    if (filter.ageRestriction !== undefined) {
+      qb.andWhere('movie.ageRestriction = :ageRestriction', {
+        ageRestriction: filter.ageRestriction,
+      });
+    }
+    if (filter.maxAgeRestriction !== undefined) {
+      qb.andWhere('movie.ageRestriction <= :maxAgeRestriction', {
+        maxAgeRestriction: filter.maxAgeRestriction,
+      });
+    }
+    if (filter.sessionDate !== undefined) {
+      qb.andWhere(
+        (sub) =>
+          'EXISTS ' +
+          sub
+            .subQuery()
+            .select('1')
+            .from(SessionOrmEntity, 'session')
+            .where('session.movieId = movie.id')
+            .andWhere('session.deletedAt IS NULL')
+            .andWhere('session.date = :sessionDate')
+            .getQuery(),
+        { sessionDate: filter.sessionDate },
+      );
+    }
+
+    // Sort columns come from a whitelist (MOVIE_SORT_FIELDS), never from
+    // raw input. Names sort case-insensitively; id breaks ties so pages
+    // never overlap.
+    if (query.sortBy === 'name') {
+      qb.orderBy('movie.name COLLATE NOCASE', query.order);
+    } else {
+      qb.orderBy(`movie.${query.sortBy}`, query.order);
+    }
+    qb.addOrderBy('movie.id', 'ASC').skip(query.offset).take(query.limit);
+
+    const [rows, total] = await qb.getManyAndCount();
     return { items: await this.withSessions(rows), total };
   }
 
@@ -71,4 +112,9 @@ export class TypeOrmMovieRepository implements MovieRepository {
       ),
     );
   }
+}
+
+/** Makes % and _ in user input match literally inside LIKE. */
+function escapeLike(value: string): string {
+  return value.replace(/[\\%_]/g, (char) => `\\${char}`);
 }

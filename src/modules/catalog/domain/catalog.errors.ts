@@ -1,5 +1,6 @@
 import {
   BusinessRuleError,
+  ConflictError,
   NotFoundError,
 } from '../../../shared/domain/domain-error.js';
 
@@ -88,5 +89,34 @@ export class MovieNotFoundError extends NotFoundError {
 export class SessionNotFoundError extends NotFoundError {
   constructor() {
     super('SESSION_NOT_FOUND', 'Session not found');
+  }
+}
+
+// PLAN A9/A10: deleting or editing is blocked while tickets depend on it. -> 409
+
+export class MovieHasActiveTicketsError extends ConflictError {
+  constructor() {
+    super(
+      'MOVIE_HAS_ACTIVE_TICKETS',
+      'The movie has unused tickets for sessions that have not ended',
+    );
+  }
+}
+
+export class SessionHasActiveTicketsError extends ConflictError {
+  constructor() {
+    super(
+      'SESSION_HAS_ACTIVE_TICKETS',
+      'The session has unused tickets and has not ended',
+    );
+  }
+}
+
+export class SessionHasTicketsError extends ConflictError {
+  constructor() {
+    super(
+      'SESSION_HAS_TICKETS',
+      'Tickets were already sold for this session, so it cannot be changed',
+    );
   }
 }
