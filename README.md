@@ -2,6 +2,8 @@
 
 A REST API for a small cinema. Managers maintain movies and their sessions. Customers buy tickets, watch the movie with a ticket, and see their watch history.
 
+Repository: https://github.com/Sedra222/movie-task
+
 - [Overview](#overview)
 - [Getting started](#getting-started)
 - [Environment variables](#environment-variables)
@@ -40,7 +42,7 @@ I tested these steps in Windows CMD on a fresh clone. They work the same in Powe
 **Requirements:** Node.js 22 (the version CI uses) and npm 10. You don't need a database server, because SQLite is a file.
 
 ```bat
-git clone <repo-url> movie-task
+git clone https://github.com/Sedra222/movie-task.git
 cd movie-task
 
 :: Install exactly what package-lock.json pins. .npmrc sets
@@ -202,6 +204,26 @@ The task description left several points open. This is what I decided and implem
 12. **Sessions in the past:** a manager can't create one or move one into the past.
 
 ## Design decisions
+
+**Approach.** Before writing code, I wrote [docs/PLAN.md](docs/PLAN.md). It lists:
+
+- the requirements
+- every open question in the task with the answer I chose (the [Assumptions](#assumptions) above)
+- the database schema
+- the module layout
+- the API
+- an order of work
+
+I then built the project in phases:
+
+1. setup
+2. the shared layer
+3. identity
+4. catalog
+5. ticketing
+6. documentation
+
+Each phase came with its own unit and e2e tests and ended with a passing CI run and a commit. Where the code had to differ from the plan, I wrote down what changed and why.
 
 I made the decisions per task and recorded each with its reasoning in [docs/DECISIONS.md](docs/DECISIONS.md). These are the main ones:
 
