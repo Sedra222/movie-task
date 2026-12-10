@@ -37,6 +37,13 @@ export interface MovieRepository {
   findById(id: string): Promise<Movie | null>;
   /** The movie that owns this session, for buying a ticket (PLAN §4). */
   findBySessionId(sessionId: string): Promise<Movie | null>;
+  /**
+   * The movies owning these sessions, **soft-deleted ones included**, each
+   * with all its sessions (deleted ones too). For history-style reads.
+   */
+  findBySessionIdsIncludingDeleted(
+    sessionIds: readonly string[],
+  ): Promise<Movie[]>;
   /** One page of matching movies; `total` counts every match. Ties are broken by id. */
   findPage(query: MovieListQuery): Promise<{ items: Movie[]; total: number }>;
   /** Inserts or updates the movie and every session it holds, in one transaction. */

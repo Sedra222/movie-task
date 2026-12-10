@@ -1,11 +1,10 @@
 import { Module } from '@nestjs/common';
 import { TypeOrmModule } from '@nestjs/typeorm';
 import { ClockModule } from '../../shared/infrastructure/clock/clock.module.js';
-import { ACTIVE_TICKETS_CHECKER } from './application/active-tickets-checker.js';
+import { TicketActivityModule } from '../ticketing/infrastructure/ticket-activity.module.js';
 import { CatalogService } from './application/catalog.service.js';
 import { MOVIE_REPOSITORY } from './domain/movie.repository.js';
 import { MovieOrmEntity } from './infrastructure/movie.orm-entity.js';
-import { NoTicketsChecker } from './infrastructure/no-tickets.checker.js';
 import { SessionOrmEntity } from './infrastructure/session.orm-entity.js';
 import { TypeOrmMovieRepository } from './infrastructure/typeorm-movie.repository.js';
 import { MovieSessionsController } from './presentation/movie-sessions.controller.js';
@@ -19,14 +18,15 @@ import { MoviesController } from './presentation/movies.controller.js';
   imports: [
     TypeOrmModule.forFeature([MovieOrmEntity, SessionOrmEntity]),
     ClockModule,
+    // Provides ACTIVE_TICKETS_CHECKER, answered from the tickets table. It
+    // imports nothing from Catalog, so Ticketing -> Catalog -> TicketActivity
+    // has no cycle.
+    TicketActivityModule,
   ],
   controllers: [MoviesController, MovieSessionsController],
   providers: [
     CatalogService,
     { provide: MOVIE_REPOSITORY, useClass: TypeOrmMovieRepository },
-    // Phase P4: Ticketing rebinds this to an implementation that reads
-    // tickets. CatalogService only knows the port.
-    { provide: ACTIVE_TICKETS_CHECKER, useClass: NoTicketsChecker },
   ],
   exports: [CatalogService],
 })

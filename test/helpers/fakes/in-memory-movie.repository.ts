@@ -31,6 +31,15 @@ export class InMemoryMovieRepository implements MovieRepository {
     return Promise.resolve(movie ? copy(movie) : null);
   }
 
+  findBySessionIdsIncludingDeleted(
+    sessionIds: readonly string[],
+  ): Promise<Movie[]> {
+    const found = [...this.stored.values()].filter((m) =>
+      m.sessionsIncludingDeleted.some((s) => sessionIds.includes(s.id)),
+    );
+    return Promise.resolve(found.map(copy));
+  }
+
   findPage(query: MovieListQuery): Promise<{ items: Movie[]; total: number }> {
     const { filter } = query;
     const matches = [...this.stored.values()].filter(

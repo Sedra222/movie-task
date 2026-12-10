@@ -26,7 +26,7 @@ import {
 } from './active-tickets-checker.js';
 import type {
   MovieView,
-  SessionForPurchase,
+  SessionDetails,
   SessionView,
 } from './catalog.views.js';
 
@@ -122,13 +122,20 @@ export class CatalogService {
     return this.toMovieView(movie, now);
   }
 
-  /** Soft-deletes the movie and its sessions. 409 while unused tickets exist (PLAN A9). */
+  /**
+   * Soft-deletes the movie and its sessions. 409 while any session that
+   * hasn't ended has unused tickets (PLAN A9).
+   */
   async deleteMovie(id: string): Promise<void> {
     const movie = await this.requireMovie(id);
-    if (await this.tickets.movieHasActiveTickets(movie.id)) {
+    const now = this.clock.now();
+    const notEnded = movie
+      .upcomingSessions(now, this.timeZone)
+      .map((session) => session.id);
+    if (await this.tickets.hasUnusedTickets(notEnded)) {
       throw new MovieHasActiveTicketsError();
     }
-    movie.delete(this.clock.now());
+    movie.delete(now);
     await this.movies.save(movie);
   }
 
@@ -164,7 +171,7 @@ export class CatalogService {
   ): Promise<SessionView> {
     const movie = await this.requireMovie(movieId);
     requireSession(movie, sessionId);
-    if (await this.tickets.sessionHasTickets(sessionId)) {
+    if (await this.tickets.hasTickets(sessionId)) {
       throw new SessionHasTicketsError();
     }
     const session = movie.updateSession(
@@ -177,14 +184,18 @@ export class CatalogService {
     return this.toSessionView(session);
   }
 
-  /** Soft-deletes the session. 409 while unused tickets exist (PLAN A9). */
+  /** Soft-deletes the session. 409 while it hasn't ended and has unused tickets (PLAN A9). */
   async deleteSession(movieId: string, sessionId: string): Promise<void> {
     const movie = await this.requireMovie(movieId);
-    requireSession(movie, sessionId);
-    if (await this.tickets.sessionHasActiveTickets(sessionId)) {
+    const session = requireSession(movie, sessionId);
+    const now = this.clock.now();
+    if (
+      session.isUpcoming(now, this.timeZone) &&
+      (await this.tickets.hasUnusedTickets([sessionId]))
+    ) {
       throw new SessionHasActiveTicketsError();
     }
-    movie.removeSession(sessionId, this.clock.now());
+    movie.removeSession(sessionId, now);
     await this.movies.save(movie);
   }
 
@@ -195,11 +206,35 @@ export class CatalogService {
    * 404 if either is deleted or unknown. Ticketing applies the purchase
    * rules (started, age, duplicate) itself.
    */
-  async getSessionForPurchase(sessionId: string): Promise<SessionForPurchase> {
+  async getSessionForPurchase(sessionId: string): Promise<SessionDetails> {
     const movie = await this.movies.findBySessionId(sessionId);
     const session = movie?.findSession(sessionId);
     if (!movie || !session) throw new SessionNotFoundError();
     return { movie, ...this.toSessionView(session) };
+  }
+
+  /**
+   * Sessions with their movies, **including soft-deleted ones**, keyed by
+   * session id; unknown ids are left out. For Ticketing's watch, ticket
+   * list and watch history, which must still show what was deleted later
+   * (PLAN §6 "History"). Check `movie.isDeleted` / `session.isDeleted`.
+   */
+  async getSessionDetails(
+    sessionIds: readonly string[],
+  ): Promise<Map<string, SessionDetails>> {
+    const details = new Map<string, SessionDetails>();
+    if (sessionIds.length === 0) return details;
+    const wanted = new Set(sessionIds);
+    for (const movie of await this.movies.findBySessionIdsIncludingDeleted(
+      sessionIds,
+    )) {
+      for (const session of movie.sessionsIncludingDeleted) {
+        if (wanted.has(session.id)) {
+          details.set(session.id, { movie, ...this.toSessionView(session) });
+        }
+      }
+    }
+    return details;
   }
 
   // ---- Helpers ------------------------------------------------------------

@@ -36,6 +36,25 @@ export class TypeOrmMovieRepository implements MovieRepository {
     return session ? this.findById(session.movieId) : null;
   }
 
+  async findBySessionIdsIncludingDeleted(
+    sessionIds: readonly string[],
+  ): Promise<Movie[]> {
+    if (sessionIds.length === 0) return [];
+    const wanted = await this.sessionRows.findBy({ id: In([...sessionIds]) });
+    const movieIds = [...new Set(wanted.map((row) => row.movieId))];
+    if (movieIds.length === 0) return [];
+    const [movieRows, sessionRows] = await Promise.all([
+      this.movieRows.findBy({ id: In(movieIds) }),
+      this.sessionRows.findBy({ movieId: In(movieIds) }),
+    ]);
+    return movieRows.map((row) =>
+      MovieMapper.toDomain(
+        row,
+        sessionRows.filter((sessionRow) => sessionRow.movieId === row.id),
+      ),
+    );
+  }
+
   async findPage(
     query: MovieListQuery,
   ): Promise<{ items: Movie[]; total: number }> {

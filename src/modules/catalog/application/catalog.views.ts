@@ -14,8 +14,8 @@ export interface MovieView {
   sessions: SessionView[];
 }
 
-/** What Ticketing needs to sell a ticket (PLAN §4 getSessionForPurchase). */
-export interface SessionForPurchase {
+/** A session with its movie and instants, for Ticketing (PLAN §4). */
+export interface SessionDetails {
   movie: Movie;
   session: Session;
   startsAt: Date;

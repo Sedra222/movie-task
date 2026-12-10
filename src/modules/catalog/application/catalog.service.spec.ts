@@ -162,14 +162,24 @@ describe('CatalogService', () => {
       ).rejects.toThrow(SessionNotFoundError);
     });
 
-    it('refuses with 409 while the movie has active tickets', async () => {
-      const { movie } = await createArrival();
-      tickets.moviesWithActiveTickets.add(movie.id);
+    it('refuses with 409 while a session that has not ended has unused tickets', async () => {
+      const { movie, sessions } = await createArrival();
+      tickets.unusedTicketSessions.add(sessions[0].session.id);
 
       await expect(service.deleteMovie(movie.id)).rejects.toThrow(
         MovieHasActiveTicketsError,
       );
       expect(movies.all()[0].isDeleted).toBe(false);
+    });
+
+    it('allows the delete once those sessions have ended (A9)', async () => {
+      const { movie, sessions } = await createArrival();
+      tickets.unusedTicketSessions.add(sessions[0].session.id);
+      clock.set(new Date('2026-12-10T12:00:00.000Z')); // 10:00-12:00 ended
+
+      await service.deleteMovie(movie.id);
+
+      expect(movies.all()[0].isDeleted).toBe(true);
     });
   });
 
@@ -210,7 +220,7 @@ describe('CatalogService', () => {
       });
       expect(updated.session.roomNumber).toBe(9);
 
-      tickets.sessionsWithTickets.add(sessionId);
+      tickets.soldTicketSessions.add(sessionId);
       await expect(
         service.updateSession(movie.id, sessionId, { roomNumber: 3 }),
       ).rejects.toThrow(SessionHasTicketsError);
@@ -222,15 +232,34 @@ describe('CatalogService', () => {
     it('deletes a session unless it has active tickets (409)', async () => {
       const { movie, sessions } = await createArrival();
       const sessionId = sessions[0].session.id;
-      tickets.sessionsWithActiveTickets.add(sessionId);
+      tickets.unusedTicketSessions.add(sessionId);
 
       await expect(service.deleteSession(movie.id, sessionId)).rejects.toThrow(
         SessionHasActiveTicketsError,
       );
 
-      tickets.sessionsWithActiveTickets.clear();
+      // Once it has ended, unused tickets no longer block the delete.
+      clock.set(new Date('2026-12-10T12:00:00.000Z'));
       await service.deleteSession(movie.id, sessionId);
       expect(await service.listSessions(movie.id)).toEqual([]);
+    });
+  });
+
+  describe('getSessionDetails', () => {
+    it('includes soft-deleted sessions and movies, keyed by session id', async () => {
+      const { movie, sessions } = await createArrival();
+      const sessionId = sessions[0].session.id;
+      await service.deleteMovie(movie.id);
+
+      const details = await service.getSessionDetails([sessionId, UNKNOWN_ID]);
+
+      expect([...details.keys()]).toEqual([sessionId]);
+      expect(details.get(sessionId)?.movie.isDeleted).toBe(true);
+      expect(details.get(sessionId)?.session.isDeleted).toBe(true);
+      expect(details.get(sessionId)?.endsAt.toISOString()).toBe(
+        '2026-12-10T12:00:00.000Z',
+      );
+      expect((await service.getSessionDetails([])).size).toBe(0);
     });
   });
 

@@ -1,20 +1,22 @@
 import type { ActiveTicketsChecker } from '../../../src/modules/catalog/application/active-tickets-checker.js';
 
-/** An ActiveTicketsChecker whose answers a test sets by id. */
+/** An ActiveTicketsChecker whose answers a test sets by session id. */
 export class FakeActiveTicketsChecker implements ActiveTicketsChecker {
-  readonly moviesWithActiveTickets = new Set<string>();
-  readonly sessionsWithActiveTickets = new Set<string>();
-  readonly sessionsWithTickets = new Set<string>();
+  /** Sessions that have at least one unused ticket. */
+  readonly unusedTicketSessions = new Set<string>();
+  /** Sessions for which any ticket was sold. */
+  readonly soldTicketSessions = new Set<string>();
 
-  movieHasActiveTickets(movieId: string): Promise<boolean> {
-    return Promise.resolve(this.moviesWithActiveTickets.has(movieId));
+  hasUnusedTickets(sessionIds: readonly string[]): Promise<boolean> {
+    return Promise.resolve(
+      sessionIds.some((id) => this.unusedTicketSessions.has(id)),
+    );
   }
 
-  sessionHasActiveTickets(sessionId: string): Promise<boolean> {
-    return Promise.resolve(this.sessionsWithActiveTickets.has(sessionId));
-  }
-
-  sessionHasTickets(sessionId: string): Promise<boolean> {
-    return Promise.resolve(this.sessionsWithTickets.has(sessionId));
+  hasTickets(sessionId: string): Promise<boolean> {
+    return Promise.resolve(
+      this.soldTicketSessions.has(sessionId) ||
+        this.unusedTicketSessions.has(sessionId),
+    );
   }
 }
