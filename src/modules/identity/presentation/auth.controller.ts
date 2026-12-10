@@ -4,6 +4,7 @@ import {
   ApiConflictResponse,
   ApiCreatedResponse,
   ApiOkResponse,
+  ApiOperation,
   ApiTags,
   ApiTooManyRequestsResponse,
   ApiUnauthorizedResponse,
@@ -28,6 +29,7 @@ export class AuthController {
   constructor(private readonly identity: IdentityService) {}
 
   @Post('register')
+  @ApiOperation({ summary: 'Create a customer account' })
   @ApiCreatedResponse({ type: UserResponse, description: 'Always a CUSTOMER' })
   @ApiBadRequestResponse({ description: 'Invalid body (or a role was sent)' })
   @ApiConflictResponse({ description: 'USERNAME_TAKEN' })
@@ -43,6 +45,7 @@ export class AuthController {
   // Signing in creates nothing, so 200 rather than POST's default 201.
   @Post('login')
   @HttpCode(HttpStatus.OK)
+  @ApiOperation({ summary: 'Log in and get a bearer access token' })
   @ApiOkResponse({ type: AccessTokenResponse })
   @ApiUnauthorizedResponse({ description: 'INVALID_CREDENTIALS' })
   login(@Body() body: LoginDto): Promise<AccessTokenResponse> {

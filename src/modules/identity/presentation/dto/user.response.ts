@@ -4,7 +4,10 @@ import type { User } from '../../domain/user.js';
 
 /** A user as the API shows it. Built field by field, so passwordHash can't leak. */
 export class UserResponse {
-  @ApiProperty({ format: 'uuid' })
+  @ApiProperty({
+    format: 'uuid',
+    example: '2d4e6f80-1a3b-4c5d-8e7f-90a1b2c3d4e5',
+  })
   id: string;
 
   @ApiProperty({ example: 'alice_99' })
@@ -16,7 +19,11 @@ export class UserResponse {
   @ApiProperty({ enum: Role, example: Role.CUSTOMER })
   role: Role;
 
-  @ApiProperty({ type: String, format: 'date-time' })
+  @ApiProperty({
+    type: String,
+    format: 'date-time',
+    example: '2026-12-01T09:30:00.000Z',
+  })
   createdAt: Date;
 
   static from(user: User): UserResponse {

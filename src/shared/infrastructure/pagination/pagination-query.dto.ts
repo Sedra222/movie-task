@@ -12,7 +12,7 @@ export const MAX_LIMIT = 100;
  * with `transform: true`).
  */
 export class PaginationQueryDto {
-  @ApiPropertyOptional({ minimum: 1, default: DEFAULT_PAGE })
+  @ApiPropertyOptional({ minimum: 1, default: DEFAULT_PAGE, example: 1 })
   @Type(() => Number)
   @IsInt()
   @Min(1)
@@ -22,6 +22,7 @@ export class PaginationQueryDto {
     minimum: 1,
     maximum: MAX_LIMIT,
     default: DEFAULT_LIMIT,
+    example: 20,
   })
   @Type(() => Number)
   @IsInt()

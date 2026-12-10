@@ -21,9 +21,9 @@ export class ApiErrorResponse implements ErrorResponseBody {
   @ApiProperty({ example: '/movies/0b6f8a4e-3c1d-4f2a-9e7b-5d4c3b2a1f00' })
   path: string;
 
-  @ApiProperty({ format: 'date-time' })
+  @ApiProperty({ format: 'date-time', example: '2026-12-09T10:15:30.000Z' })
   timestamp: string;
 
-  @ApiProperty({ example: '3f2c9a1e-...' })
+  @ApiProperty({ example: '3f2c9a1e-7b4d-4c8e-9a6f-1d2e3f4a5b6c' })
   requestId: string;
 }

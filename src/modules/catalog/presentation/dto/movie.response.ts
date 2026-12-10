@@ -4,7 +4,10 @@ import type { MovieView } from '../../application/catalog.views.js';
 import { SessionResponse } from './session.response.js';
 
 export class MovieResponse {
-  @ApiProperty({ format: 'uuid' })
+  @ApiProperty({
+    format: 'uuid',
+    example: '0b6f8a4e-3c1d-4f2a-9e7b-5d4c3b2a1f00',
+  })
   id: string;
 
   @ApiProperty({ example: 'Arrival' })
@@ -19,10 +22,18 @@ export class MovieResponse {
   })
   sessions: SessionResponse[];
 
-  @ApiProperty({ type: String, format: 'date-time' })
+  @ApiProperty({
+    type: String,
+    format: 'date-time',
+    example: '2026-12-01T09:30:00.000Z',
+  })
   createdAt: Date;
 
-  @ApiProperty({ type: String, format: 'date-time' })
+  @ApiProperty({
+    type: String,
+    format: 'date-time',
+    example: '2026-12-01T09:30:00.000Z',
+  })
   updatedAt: Date;
 
   static from({ movie, sessions }: MovieView): MovieResponse {

@@ -10,7 +10,10 @@ import type {
 
 /** The movie a ticket is for, as it is now (it may have been deleted since). */
 export class TicketMovieResponse {
-  @ApiProperty({ format: 'uuid' })
+  @ApiProperty({
+    format: 'uuid',
+    example: '0b6f8a4e-3c1d-4f2a-9e7b-5d4c3b2a1f00',
+  })
   id: string;
 
   @ApiProperty({ example: 'Arrival' })
@@ -29,16 +32,28 @@ export class TicketMovieResponse {
 }
 
 export class TicketResponse {
-  @ApiProperty({ format: 'uuid' })
+  @ApiProperty({
+    format: 'uuid',
+    example: '9c8b7a6d-5e4f-4d3c-a2b1-0f9e8d7c6b5a',
+  })
   id: string;
 
   @ApiProperty({ enum: TICKET_STATUSES, example: 'valid' })
   status: TicketStatus;
 
-  @ApiProperty({ type: String, format: 'date-time' })
+  @ApiProperty({
+    type: String,
+    format: 'date-time',
+    example: '2026-12-20T12:00:00.000Z',
+  })
   purchasedAt: Date;
 
-  @ApiProperty({ type: String, format: 'date-time', nullable: true })
+  @ApiProperty({
+    type: String,
+    format: 'date-time',
+    nullable: true,
+    example: null,
+  })
   watchedAt: Date | null;
 
   @ApiProperty({ type: TicketMovieResponse })
@@ -61,10 +76,17 @@ export class TicketResponse {
 
 /** PLAN §5 WatchHistoryItem {movie, session, watchedAt}, plus the ticket id. */
 export class WatchHistoryItemResponse {
-  @ApiProperty({ format: 'uuid' })
+  @ApiProperty({
+    format: 'uuid',
+    example: '9c8b7a6d-5e4f-4d3c-a2b1-0f9e8d7c6b5a',
+  })
   ticketId: string;
 
-  @ApiProperty({ type: String, format: 'date-time' })
+  @ApiProperty({
+    type: String,
+    format: 'date-time',
+    example: '2026-12-24T18:10:00.000Z',
+  })
   watchedAt: Date;
 
   @ApiProperty({ type: TicketMovieResponse })

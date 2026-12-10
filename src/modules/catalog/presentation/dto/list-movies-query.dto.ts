@@ -38,6 +38,7 @@ export class ListMoviesQueryDto extends PaginationQueryDto {
 
   @ApiPropertyOptional({
     description: 'Exact age restriction',
+    example: 13,
     minimum: MIN_AGE_RESTRICTION,
     maximum: MAX_AGE_RESTRICTION,
   })
@@ -50,6 +51,7 @@ export class ListMoviesQueryDto extends PaginationQueryDto {
 
   @ApiPropertyOptional({
     description: 'Age restriction at most this',
+    example: 16,
     minimum: MIN_AGE_RESTRICTION,
     maximum: MAX_AGE_RESTRICTION,
   })
