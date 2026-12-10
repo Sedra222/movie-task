@@ -14,6 +14,7 @@ import {
   DomainError,
   ForbiddenError,
   NotFoundError,
+  UnauthorizedError,
 } from '../../domain/domain-error.js';
 import { AllExceptionsFilter } from './all-exceptions.filter.js';
 import { DomainExceptionFilter } from './domain-exception.filter.js';
@@ -91,6 +92,12 @@ describe('DomainExceptionFilter', () => {
       new BusinessRuleError('SESSION_STARTED', 'Too late'),
       422,
       'Unprocessable Entity',
+    ],
+    [
+      'UnauthorizedError',
+      new UnauthorizedError('INVALID_CREDENTIALS', 'Invalid credentials'),
+      401,
+      'Unauthorized',
     ],
   ])('maps %s to %i', (_name, error, status, reason) => {
     const { host, sent } = createHost();

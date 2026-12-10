@@ -1,6 +1,9 @@
-import { BusinessRuleError } from '../../../shared/domain/domain-error.js';
+import {
+  BusinessRuleError,
+  ConflictError,
+} from '../../../shared/domain/domain-error.js';
 
-// Rule violations raised while building a User. They all answer 422: the
+// Rule violations raised while building a User answer 422: the
 // presentation layer validates the request shape first (400), so reaching
 // these means a caller skipped validation or bad data came from elsewhere.
 
@@ -40,5 +43,12 @@ export class InvalidRoleError extends BusinessRuleError {
 export class InvalidUserTimestampError extends BusinessRuleError {
   constructor() {
     super('INVALID_USER_TIMESTAMP', 'User timestamps must be valid dates');
+  }
+}
+
+/** Usernames are unique, case-insensitively. -> 409 */
+export class UsernameTakenError extends ConflictError {
+  constructor() {
+    super('USERNAME_TAKEN', 'This username is already taken');
   }
 }

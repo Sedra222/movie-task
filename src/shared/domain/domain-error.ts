@@ -45,3 +45,10 @@ export class BusinessRuleError extends DomainError {
     super(code, message);
   }
 }
+
+/** The caller could not be identified, e.g. wrong username or password. -> 401 */
+export class UnauthorizedError extends DomainError {
+  constructor(code: string, message: string) {
+    super(code, message);
+  }
+}

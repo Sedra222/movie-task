@@ -74,3 +74,23 @@ Record deviations from `docs/PLAN.md` and other non-obvious choices here.
 | **Migration generated, then formatted** | `CreateUsers1796859324674` came from `migration:generate`, so it matches `UserOrmEntity` exactly; running `migration:generate` again reports no changes. |
 | **The repository port is not exported from IdentityModule** | Only Identity's own services use it. Other contexts will use `IdentityService` (PLAN §4), which is exported when it exists. |
 | **A repository test against the in-memory database** | Besides the requested unit tests, `typeorm-user.repository.spec.ts` saves and reads users through the real migration, and checks the unique index and the age CHECK. |
+
+## T06 – Authentication and authorization (Identity)
+
+| Decision | Rationale |
+|---|---|
+| **Passwords hashed with Node's built-in `scrypt`, not bcrypt** | No dependency and no native add-on to compile, so `npm install` works on Windows without build tools. `ScryptPasswordHasher` uses OWASP's N=2^17, r=8, p=1, a 16-byte salt and a 32-byte key, and compares with `timingSafeEqual`. Hashes look like `scrypt$17$8$1$<salt>$<key>` (80 characters, fits `password_hash varchar(100)`) and carry their own cost, so raising it later keeps old hashes valid. Tests use N=2^10. |
+| **`PasswordHasher` port in `application/`** | Hashing is a use-case concern, not a domain rule; the domain only stores the hash. Bound to `PASSWORD_HASHER` in `IdentityModule`. |
+| **One `IdentityService`, not separate use-case classes** | PLAN §4: one application service per module. It holds `register`, `login`, `authenticate`, `findById` and `seedManager`, and is the only thing `IdentityModule` exports. |
+| **`@nestjs/jwt` + own guards, not `@nestjs/authentication`** | PLAN §2 and the task fix `@nestjs/jwt`, a global `JwtAuthGuard`, `@Public()`, `RolesGuard` + `@Roles()` and `@CurrentUser()`. HS256 only, for signing and verifying. |
+| **Login takes the same time for an unknown user** | `login()` always calls `hasher.verify()`; with no user it checks a dummy hash and fails. Both failures answer 401 `INVALID_CREDENTIALS` / "Invalid credentials". New shared `UnauthorizedError` (→ 401) for this. |
+| **The guard loads the user on every request** | `request.user` is the domain `User` from the database, and `RolesGuard` reads the role from it, not from the token, so a deleted user or a changed role takes effect at once (PLAN §7). The `role` claim in the JWT is informative only. |
+| **Sending `role` to `/auth/register` is a 400** | `RegisterDto` has no `role`, and the global `ValidationPipe` rejects unknown properties. As a second line of defence, the service has no role input and always creates a `CUSTOMER`. |
+| **`JWT_EXPIRES_IN` is converted to seconds** | `durationToSeconds()` (`src/config/duration.ts`) turns `3600`, `15m`, `1h`, `7d` into a number. jsonwebtoken reads a bare numeric string as milliseconds, so it never gets the raw value. `expiresIn` in the login response comes from the token's `exp - iat`. |
+| **Login returns 200** | It creates nothing (PLAN §5). Register returns 201. |
+| **`/auth/*` limited to 5 requests a minute** | `@Throttle()` on `AuthController` (PLAN §7). The global guards run in registration order: `JwtAuthGuard`, `RolesGuard` (both in `IdentityModule`), then `ThrottlerGuard` (`RateLimitModule`, imported after it). |
+| **Guards and `@Roles`/`@CurrentUser` live in `identity/presentation/`, `@Public` in `shared/`** | PLAN §4 lists them under `shared/infrastructure`, but the guards need `IdentityService` and `@Roles` needs the `Role` enum; putting them in `shared/` would make shared code depend on a module. `@Public()` has no such dependency, so it stays shared. Other modules import `@Roles`/`@CurrentUser` from Identity. |
+| **`GET /users/me`** | PLAN §5's path, not `/auth/me`. |
+| **A racing duplicate registration is still `USERNAME_TAKEN`** | `TypeOrmUserRepository.save()` turns a unique-index violation into `UsernameTakenError`, so the client gets the same 409 code as from the normal check. |
+| **Seed through the Nest app context** | `npm run seed` builds and runs `dist/database/seeds/seed-manager.js`, which boots `AppModule` (so migrations run first), reads `SEED_MANAGER_*` and calls `IdentityService.seedManager()`. If the username exists, nothing changes; it never promotes or edits an existing user. |
+| **Test fakes in `test/helpers/fakes/`** | `InMemoryUserRepository`, `FakePasswordHasher` and `FixedClock`, shared by unit tests. E2E tests override `PASSWORD_HASHER` with a cheap scrypt cost and build a fresh app per test (fresh database and rate limit). |

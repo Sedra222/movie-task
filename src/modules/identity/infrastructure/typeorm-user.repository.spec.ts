@@ -4,6 +4,7 @@ import { DataSource } from 'typeorm';
 import { AppModule } from '../../../app.module.js';
 import { Role } from '../domain/role.js';
 import { User } from '../domain/user.js';
+import { UsernameTakenError } from '../domain/user.errors.js';
 import {
   USER_REPOSITORY,
   type UserRepository,
@@ -59,12 +60,12 @@ describe('TypeOrmUserRepository', () => {
     expect(await users.existsByUsername('nobody')).toBe(false);
   });
 
-  it('rejects a second user with the same username (unique index)', async () => {
+  it('turns a unique-index violation into USERNAME_TAKEN', async () => {
     await users.save(newUser('alice'));
 
-    await expect(users.save(newUser('ALICE'))).rejects.toMatchObject({
-      driverError: { code: 'SQLITE_CONSTRAINT_UNIQUE' },
-    });
+    await expect(users.save(newUser('ALICE'))).rejects.toThrow(
+      UsernameTakenError,
+    );
   });
 
   it('enforces the age CHECK constraint in the database too', async () => {

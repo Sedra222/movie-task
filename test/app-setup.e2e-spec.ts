@@ -9,6 +9,7 @@ import { QueryFailedError } from 'typeorm';
 import { AppModule } from '../src/app.module.js';
 import { configureApp } from '../src/app.setup.js';
 import { ConflictError } from '../src/shared/domain/domain-error.js';
+import { Public } from '../src/shared/infrastructure/decorators/public.decorator.js';
 import type { ErrorResponseBody } from '../src/shared/infrastructure/filters/error-response.js';
 import { PaginationQueryDto } from '../src/shared/infrastructure/pagination/pagination-query.dto.js';
 
@@ -18,6 +19,7 @@ class EchoDto {
 }
 
 /** Routes that only exist in this test, one per kind of error. */
+@Public()
 @Controller('test')
 class PipelineTestController {
   @Get('domain-error')

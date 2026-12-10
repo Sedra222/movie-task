@@ -17,8 +17,8 @@ import { RateLimitModule } from './shared/infrastructure/throttling/rate-limit.m
     DatabaseModule,
     ClockModule,
     IdentityModule,
-    // Keep after IdentityModule (which will hold the auth guard), so the
-    // throttler guard runs after the auth guard.
+    // Keep after IdentityModule: global guards run in registration order, so
+    // the JWT and roles guards run before the throttler counts the request.
     RateLimitModule,
   ],
   controllers: [],
