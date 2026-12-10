@@ -1,4 +1,5 @@
 import { randomUUID } from 'node:crypto';
+import { isUuid, isValidDate } from '../../../shared/domain/validation.js';
 import { isRole, Role } from './role.js';
 import {
   InvalidAgeError,
@@ -16,8 +17,6 @@ export const MIN_AGE = 1;
 export const MAX_AGE = 120;
 
 const USERNAME_PATTERN = /^[a-z0-9_]+$/;
-const UUID_PATTERN =
-  /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 /**
  * Usernames are case-insensitive: "Alice" and "alice" are the same account.
@@ -91,7 +90,7 @@ export class User {
 
   /** Rebuilds a stored user (used by the mapper). Same invariants as create(). */
   static restore(props: UserProps): User {
-    if (!UUID_PATTERN.test(props.id)) throw new InvalidUserIdError();
+    if (!isUuid(props.id)) throw new InvalidUserIdError();
 
     const username = normalizeUsername(props.username);
     if (
@@ -122,8 +121,4 @@ export class User {
 
     return new User({ ...props, username });
   }
-}
-
-function isValidDate(value: unknown): value is Date {
-  return value instanceof Date && !Number.isNaN(value.getTime());
 }
